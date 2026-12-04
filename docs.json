@@ -31,6 +31,7 @@
             "pages": [
               "pgvector",
               "semantic-search",
+              "mcp-server",
               "high-availability",
               "backups",
               "monitoring",
