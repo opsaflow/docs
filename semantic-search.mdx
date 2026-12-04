@@ -1,0 +1,202 @@
+---
+title: "Semantic search"
+description: "Search your own Postgres tables by meaning from the dashboard, the API, or an AI agent"
+---
+
+## Overview
+
+Semantic search ranks the rows of your own table by meaning. You type a question in plain language. Rivestack embeds it with OpenAI `text-embedding-3-small` and runs a pgvector cosine search on your database. You get rows from your table back, each with a similarity score.
+
+There is no separate vector store. The search is a SQL query on your database, so it always reads the rows as they are when it runs.
+
+Semantic search is on every plan. Hobby has lower daily limits than Solo and the other dedicated plans. See [Limits](#limits).
+
+## Prepare a table
+
+A table appears in semantic search when it meets both conditions:
+
+- It is a regular table in the `public` schema.
+- It has at least one `vector` column.
+
+The vectors in that column must come from `text-embedding-3-small`, the model Rivestack uses for typed questions. The model returns 1536 dimensions by default, so `vector(1536)` is the simplest choice. A smaller column also works if its rows were embedded with `text-embedding-3-small` at that same size.
+
+To show text next to each result, add a column of type `text`, `varchar`, `char`, `citext`, `name`, or `uuid`.
+
+```sql
+CREATE TABLE docs (
+    id BIGSERIAL PRIMARY KEY,
+    content TEXT NOT NULL,
+    embedding VECTOR(1536)
+);
+```
+
+### Add an index
+
+An index is optional. Without one, Postgres compares the question with every row. The search orders by cosine distance (`<=>`), so build the index with `vector_cosine_ops`:
+
+```sql
+CREATE INDEX ON docs USING hnsw (embedding vector_cosine_ops);
+```
+
+See [pgvector and pgvectorscale](/pgvector) for other index types and tuning.
+
+## Fill the vector column
+
+Rivestack does not watch your tables or embed rows in the background. A vector changes only when something writes one. You can write vectors in four ways.
+
+### From the Table editor
+
+1. Open the **Table editor** and select your table.
+2. Click **Insert row**.
+3. In the vector field, keep **From text** selected and type the text to embed.
+4. Click **Insert**. Rivestack generates the embedding before it inserts the row.
+
+To check the vector first, click **Generate embedding** before you insert.
+
+### With `embed()` in the SQL editor
+
+In the dashboard **SQL editor**, Rivestack replaces each `embed('...')` call with the embedding of its text before the statement runs:
+
+```sql
+INSERT INTO docs (content, embedding)
+VALUES (
+    'How to rotate a database password',
+    embed('How to rotate a database password')
+);
+```
+
+- The argument must be a single string literal. Text that contains a single quote is not supported.
+- One statement can contain up to 10 `embed()` calls.
+- `embed()` returns 1536 dimensions, so use it with `vector(1536)` columns.
+
+<Note>`embed()` is not a Postgres function. It works in the SQL editor and the query API (`POST /api/ha/{id}/query` or `POST /api/databases/{id}/query`). It does not work from `psql` or a database driver.</Note>
+
+### With the embed endpoint
+
+The embed endpoint returns embeddings for up to 20 texts in one request:
+
+```bash
+curl https://api.rivestack.io/api/ha/$DATABASE_ID/embed \
+  -H "Authorization: Bearer $RIVESTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"texts": ["How to rotate a database password"]}'
+```
+
+The response holds `vectors`, one array per non-empty text, and `dimensions`, which is 1536. Write the vectors to your table with your own code. For Hobby, use `/api/databases/{id}/embed`.
+
+### From your own code
+
+Any code that writes `text-embedding-3-small` vectors to the column works. Search reads whatever the table holds.
+
+## Keep vectors current
+
+| Change | What happens |
+|--------|--------------|
+| **New row** | Searchable as soon as the insert commits, if it has a vector. |
+| **Edited text** | The old vector stays until you write a new one. In the Table editor, open the row, switch the vector field to **From text**, type the new text, click **Generate embedding**, then click **Save changes**. From code, embed the new text and update the column. |
+| **Deleted row** | Gone from results as soon as the delete commits. |
+
+## Search from the dashboard
+
+1. Open [**Semantic search**](https://app.rivestack.io/semantic-search) in the dashboard.
+2. Choose the **Database**. On a dedicated plan, also choose the database inside the cluster under **Schema database**.
+3. Choose the **Table**, the **Vector column**, and a **Display column** to show next to each result.
+4. Type a question and click **Search**.
+
+The dashboard returns the 10 closest rows. Similarity is `1 - cosine distance`, rounded to four decimals. The page also shows:
+
+- **Query time**: execution time measured inside Postgres, without network time.
+- **Index**: whether Postgres used an index or scanned the table.
+- **Warm latency**: click **Run probe** to run the same query 20 times and see p50 and p95 latency. The probe counts as one search.
+
+### Try the sample dataset
+
+If you have no vector table yet, click **Generate sample dataset**. Rivestack creates a table named `rivestack_semantic_demo` with about 1,800 short sentences in eight topics, real embeddings, and an HNSW index. Generating it counts as one AI request.
+
+<Warning>The dialog lets you change the table name. If a table with that name already exists, Rivestack drops it and creates the sample table in its place.</Warning>
+
+## Search with the API
+
+The dashboard uses the Rivestack API, and you can call the same endpoints. Create an API key in the dashboard under **Settings**. Keys start with `rsk_`. Send the key as a Bearer token.
+
+| Plan | Base URL |
+|------|----------|
+| Solo and other dedicated plans | `https://api.rivestack.io/api/ha/{id}` |
+| Hobby | `https://api.rivestack.io/api/databases/{id}` |
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/semantic/tables` | Lists searchable tables, their vector columns with dimensions, and their display columns |
+| `POST` | `/semantic/search` | Runs a search |
+| `POST` | `/embed` | Embeds up to 20 texts |
+| `POST` | `/semantic/seed` | Creates the sample table |
+
+On a dedicated plan, add `?database=<name>` to target a database other than the cluster's default database. The full API reference is at `https://api.rivestack.io/api/openapi.json`.
+
+### Run a search
+
+```bash
+curl https://api.rivestack.io/api/ha/$DATABASE_ID/semantic/search \
+  -H "Authorization: Bearer $RIVESTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "how do I rotate a password",
+    "table": "docs",
+    "vector_column": "embedding",
+    "text_column": "content",
+    "limit": 5
+  }'
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `query` | string | Required. The question in plain language. |
+| `table` | string | The table to search. Leave it empty to search the sample table. |
+| `vector_column` | string | The vector column. Required when `table` is set. |
+| `text_column` | string | Optional. Returned as `content` in each row. |
+| `vector_dims` | integer | Size to embed the question at. Defaults to 1536. Set it when your column is smaller. |
+| `limit` | integer | Rows to return, 1 to 50. Values outside that range return 10 rows. |
+| `explain` | boolean | Adds `plan`, `index_used`, and the execution time measured inside Postgres. |
+| `probe_n` | integer | Runs the query this many times, up to 50, and adds `probe` with `n`, `p50_ms`, `p95_ms`, and `qps`. |
+
+The response has `columns`, `rows`, `row_count`, and `execution_ms`. For your own table, each row holds `content` and `similarity`, in the order listed in `columns`.
+
+### Common errors
+
+| Status | Cause |
+|--------|-------|
+| `400` | The column's vectors are a different size than the question. Set `vector_dims` to the column size, or use vectors from `text-embedding-3-small`. |
+| `400` | `table` is empty and the sample table does not exist yet. |
+| `429` | A daily limit is reached. The message says when it resets. |
+
+## Search from an AI agent
+
+The hosted [Rivestack MCP server](https://rivestack.io/mcp) has a `similarity_search` tool. MCP works with Solo and the other dedicated plans, not Hobby.
+
+- **With `query`**, the tool runs the same search as the dashboard on the cluster's default database. Pass `table`, `vector_column`, and optionally `text_column`. The question is embedded at 1536 dimensions, so the column must be `vector(1536)`.
+- **With `vector`**, an array of numbers you embedded yourself, the tool runs `ORDER BY <vector_column> <=> <vector> LIMIT <limit>` and returns whole rows. Use this for vectors from any model. You can pass `database` and `schema`, and `vector_column` defaults to `embedding`.
+
+`limit` defaults to 10, with a maximum of 50.
+
+## Limits
+
+| Limit | Solo and dedicated plans | Hobby |
+|-------|--------------------------|-------|
+| **Searches per day** | 500 | 50 |
+| **AI requests per day** | 500 | 50 |
+| **Rows per search** | 1 to 50 through the API, 10 in the dashboard | 1 to 50 through the API, 10 in the dashboard |
+| **Texts per embed request** | 20 | 20 |
+| **`embed()` calls per statement** | 10 | 10 |
+| **Question size** | Up to 1536 dimensions | Up to 1536 dimensions |
+| **Query timeout** | 30 seconds | 30 seconds |
+
+Daily limits count per account, not per database, and reset at midnight UTC.
+
+- **Searches** cover the dashboard, the search endpoint, and the MCP tool with `query`. A latency probe counts as one search.
+- **AI requests** cover the Table editor, the embed endpoint, `embed()` in the SQL editor, generating the sample dataset, and text-to-SQL. Each request counts once, however many texts it holds.
+
+## Data and cost
+
+Rivestack makes embeddings with its own OpenAI access, so you don't need an OpenAI API key. There is no charge per search or per embedding: semantic search is included in your plan, within the daily limits above. See [Pricing](/pricing) for plan prices.
+
+Typed questions and any text you embed are sent to OpenAI to create the vector. OpenAI is listed on the [sub-processors page](https://rivestack.io/sub-processors).
