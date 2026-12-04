@@ -30,6 +30,7 @@
             "group": "Features",
             "pages": [
               "pgvector",
+              "semantic-search",
               "high-availability",
               "backups",
               "monitoring",
