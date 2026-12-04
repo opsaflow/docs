@@ -1,0 +1,261 @@
+---
+title: "MCP server"
+description: "Connect Claude, ChatGPT, Cursor, VS Code and other MCP clients to your Rivestack databases"
+---
+
+Rivestack runs a hosted MCP server at `https://mcp.rivestack.io/mcp`. Add it to your MCP client, sign in with your Rivestack account, and your agent can list your databases, read schemas, run SQL and search pgvector tables. Every connection is read-only unless you turn writes on.
+
+<Note>
+  This page covers the database MCP server at `mcp.rivestack.io`. The address `docs.rivestack.io/mcp` is a different server: it lets an AI assistant search these docs, and it has no access to your databases.
+</Note>
+
+## Before you start
+
+- You need a Rivestack account. OAuth sign-in requires a verified email address.
+- The SQL, schema, vector and backup tools work on Solo and HA databases.
+- Hobby databases appear in `list_databases` and `get_database`. The SQL, schema, vector and backup tools refuse them.
+
+## Connect your client
+
+Use this URL in every client. It starts read-only:
+
+```text
+https://mcp.rivestack.io/mcp?read_only=true
+```
+
+The server uses the Streamable HTTP transport. Your client opens the Rivestack sign-in page the first time it connects.
+
+<Tabs>
+  <Tab title="Claude Code">
+    Add the server from your terminal:
+
+    ```bash
+    claude mcp add --transport http rivestack "https://mcp.rivestack.io/mcp?read_only=true"
+    ```
+
+    Then run `/mcp` inside Claude Code, select **rivestack** and sign in.
+  </Tab>
+  <Tab title="Claude Desktop and claude.ai">
+    1. Open **Settings**, then **Connectors**.
+    2. Add a custom connector named `Rivestack`.
+    3. Paste `https://mcp.rivestack.io/mcp?read_only=true` as the URL and connect.
+    4. Sign in on the Rivestack page that opens, then approve the connection.
+  </Tab>
+  <Tab title="ChatGPT">
+    1. Add a custom connector in ChatGPT.
+    2. Paste `https://mcp.rivestack.io/mcp?read_only=true` as the URL.
+    3. Choose **OAuth** when ChatGPT asks how to authenticate, then sign in.
+
+    ChatGPT decides which plans and workspaces can add custom connectors. If you can't find the option, check your ChatGPT settings.
+  </Tab>
+  <Tab title="Cursor">
+    Add the server to `.cursor/mcp.json` in your project, or to `~/.cursor/mcp.json` for every project:
+
+    ```json
+    {
+      "mcpServers": {
+        "rivestack": {
+          "url": "https://mcp.rivestack.io/mcp?read_only=true"
+        }
+      }
+    }
+    ```
+
+    Sign in when Cursor prompts you.
+  </Tab>
+  <Tab title="VS Code">
+    Add the server to `.vscode/mcp.json` in your workspace:
+
+    ```json
+    {
+      "servers": {
+        "rivestack": {
+          "type": "http",
+          "url": "https://mcp.rivestack.io/mcp?read_only=true"
+        }
+      }
+    }
+    ```
+
+    Start the server from VS Code and sign in when prompted.
+  </Tab>
+  <Tab title="Codex">
+    Add the server to `~/.codex/config.toml`:
+
+    ```toml
+    [mcp_servers.rivestack]
+    url = "https://mcp.rivestack.io/mcp?read_only=true"
+    ```
+
+    Sign in when Codex prompts you.
+  </Tab>
+  <Tab title="Other clients">
+    Point any MCP client that supports Streamable HTTP at `https://mcp.rivestack.io/mcp?read_only=true`.
+
+    - A client that supports MCP OAuth finds the sign-in on its own. The server returns a `WWW-Authenticate` header and publishes metadata at `/.well-known/oauth-protected-resource/mcp`.
+    - A client without OAuth support can send an [API key](#api-key) in the `Authorization` header.
+  </Tab>
+</Tabs>
+
+## URL options
+
+Query parameters on the MCP URL decide what a connection can do. They are fixed for the session, so change the URL and reconnect to change them.
+
+| Parameter | Default | What it does |
+|-----------|---------|--------------|
+| `read_only` | `true` | Set to `false` to show the write tools. Writes also need a sign-in that allows them. See [Sign in](#sign-in). |
+| `database` | Not set | Pins the connection to one database, for example `ha:123`. Tools use it by default, `list_databases` shows only that database, and any other id is refused. `project_ref` is accepted as an alias. |
+| `features` | `account,sql,schema,vector,ops,docs` | Comma-separated tool groups to turn on. Leave a group out to hide its tools. |
+
+To find a database id, run `list_databases` on a connection without `database`. Ids look like `ha:123`.
+
+A connection pinned to one database with only the SQL, schema, vector and docs tools:
+
+```text
+https://mcp.rivestack.io/mcp?read_only=true&database=ha:123&features=sql,schema,vector,docs
+```
+
+You can add the server twice under different names, for example a read-only connection for everyday questions and a write connection pinned to one development database.
+
+## Sign in
+
+### OAuth
+
+OAuth is the default. Your client handles the flow:
+
+<Steps>
+  <Step title="Your client opens the Rivestack sign-in page">
+    Sign in with the same account you use for the dashboard.
+  </Step>
+  <Step title="Review the consent page">
+    The page shows the application, the redirect host it sends you back to, and the access it asked for. If the client asked for writes, choose **Read-only** or **Read and write**.
+  </Step>
+  <Step title="Approve">
+    Click **Approve**. The tab sends you back to your client.
+  </Step>
+</Steps>
+
+You approve each client once. The consent page comes back only if the client's redirect host or requested access changes. Access tokens are short-lived, and your client refreshes them.
+
+Writes need both switches. If you connect with `read_only=false` but approved **Read-only**, the connection stays read-only.
+
+### API key
+
+Use an API key for a client or script that does not support OAuth.
+
+1. In the [dashboard](https://app.rivestack.io), open **Settings**.
+2. Under **API Keys**, click **Create Key**. You can set an expiry.
+3. Send the key as a bearer token:
+
+```bash
+claude mcp add --transport http rivestack "https://mcp.rivestack.io/mcp?read_only=true" \
+  --header "Authorization: Bearer rsk_your_key"
+```
+
+<Warning>
+  An API key is account-wide and always allows writes. On a key-based connection, only `read_only=true` in the URL keeps the agent read-only. Keep keys out of version control and shared config files.
+</Warning>
+
+## Tools
+
+The server has 18 tools in six groups. The 13 read tools are on by default. The 5 write tools appear only when the connection allows writes.
+
+### Read tools
+
+| Tool | Group | What it does |
+|------|-------|--------------|
+| `list_databases` | `account` | Lists the databases on your account. Passwords are left out. |
+| `get_database` | `account` | Status, region, plan and endpoint for one database. |
+| `get_connection_string` | `account` | The connection string with `sslmode=verify-full`. It includes the password. |
+| `execute_sql` | `sql` | Runs one SQL statement. In read-only mode it runs inside a `READ ONLY` transaction. |
+| `explain` | `sql` | Runs `EXPLAIN` on one statement inside a `READ ONLY` transaction. |
+| `list_tables` | `schema` | Lists the tables in a database. |
+| `describe_table` | `schema` | Columns, types and nullability from `information_schema`. |
+| `similarity_search` | `vector` | Nearest-neighbor search. Pass text to embed it the same way dashboard search does, or pass a vector. Up to 50 results. |
+| `index_stats` | `vector` | Scans, tuples and definitions for HNSW, DiskANN and IVFFlat indexes. |
+| `list_backups` | `ops` | The pgBackRest backup sets for a database. |
+| `get_metrics` | `ops` | Database metrics, the same ones the dashboard shows. |
+| `get_logs` | `ops` | The database activity log: provisioning, backups, restores, configuration and migrations. It does not return PostgreSQL server logs. |
+| `search_docs` | `docs` | Keyword search over the Rivestack docs. |
+
+### Write tools
+
+| Tool | Group | What it does |
+|------|-------|--------------|
+| `create_database` | `account` | Provisions a Solo or HA database. The first call returns a price preview, and a second confirmed call provisions it. |
+| `apply_migration` | `schema` | Runs a SQL migration and records it in the activity log. Multiple statements are allowed. |
+| `create_vector_table` | `vector` | Creates a pgvector table with `id`, `content`, `metadata` and `embedding` columns. The default is 1536 dimensions. |
+| `create_index` | `vector` | Creates an HNSW index, or a DiskANN index through pgvectorscale. Distance can be `cosine`, `l2` or `ip`. |
+| `restore_from_backup` | `ops` | Restores a backup set or a point in time onto the database. The first call returns a preview, and a second confirmed call runs it. |
+
+<Warning>
+  `restore_from_backup` overwrites the database in place. It does not create a second database.
+</Warning>
+
+## Safety
+
+- **Read-only by default.** The URL defaults to `read_only=true` and the write tools are hidden. In read-only mode, SQL runs inside a PostgreSQL `READ ONLY` transaction, so PostgreSQL itself rejects writes.
+- **One statement at a time.** In read-only mode, `execute_sql` accepts exactly one statement and rejects transaction control such as `BEGIN` or `COMMIT`. Each statement has a 30-second timeout.
+- **Writes need two switches.** The URL must say `read_only=false`, and the credential must allow writes: an OAuth sign-in where you chose **Read and write**, or an API key.
+- **Preview, then confirm.** `create_database` and `restore_from_backup` return a preview and a `confirmation_token` first. The action runs only on a second call with `confirm=true` and that token. The token is bound to your account, the tool and the exact arguments, and it expires after 10 minutes.
+- **Changes leave a record.** `apply_migration`, `create_vector_table` and `create_index` are written to the database activity log, which `get_logs` reads.
+- **Bounded results.** A tool returns at most 50 rows, 400 characters per cell and 24 KB of output.
+- **No tool deletes a database.** With writes on, `execute_sql` and `apply_migration` can still run destructive SQL such as `DROP TABLE`. Keep write connections pinned to a database you can restore.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="The client keeps asking me to sign in">
+    Access tokens are short-lived and your client should refresh them. If refreshing fails, remove the server from your client and add it again. OAuth sign-in also needs a verified email address on your Rivestack account.
+  </Accordion>
+  <Accordion title="tool ... writes data and is disabled while read_only=true">
+    The connection is read-only. Either the URL says `read_only=true`, or you approved **Read-only** on the consent page. Change the URL to `read_only=false`, reconnect, and choose **Read and write** when you sign in.
+  </Accordion>
+  <Accordion title="tool ... is not enabled for this MCP URL">
+    The tool's group is missing from `features`. Add the group, for example `features=sql,schema,vector,ops`, or remove `features` to turn on every group.
+  </Accordion>
+  <Accordion title="this MCP session is scoped to ha:...">
+    The URL pins the connection to one database with `database`. Use that database, or change the URL and reconnect.
+  </Accordion>
+  <Accordion title="database_id is required">
+    The connection is not pinned to a database, so the tool needs a `database_id` such as `ha:123`. Ask your agent to run `list_databases` first, or add `database=ha:123` to the URL.
+  </Accordion>
+  <Accordion title="database ... is a legacy shared database">
+    Hobby databases are listed, but the SQL, schema, vector and backup tools only work on Solo and HA databases.
+  </Accordion>
+  <Accordion title="read-only mode accepts exactly one SQL statement">
+    Send one statement per `execute_sql` call. `BEGIN`, `COMMIT` and other transaction control statements are also rejected in read-only mode.
+  </Accordion>
+  <Accordion title="A query is canceled after 30 seconds">
+    Read-only queries have a 30-second statement timeout. Add a `LIMIT`, filter on an indexed column, or use `explain` to see the plan.
+  </Accordion>
+  <Accordion title="Results are cut off">
+    Tool output stops at 50 rows, 400 characters per cell and 24 KB. Select fewer columns, add a `WHERE` clause, or aggregate in SQL.
+  </Accordion>
+  <Accordion title="confirmation_token expired or does not match">
+    A confirmation token lasts 10 minutes and only works with the exact arguments from the preview. Call the tool again without `confirm` to get a new preview.
+  </Accordion>
+  <Accordion title="no available nodes; subscribe to nodes from the billing page first">
+    `create_database` uses capacity from a subscription for that plan and region. Subscribe on the billing page in the [dashboard](https://app.rivestack.io), then ask your agent to try again.
+  </Accordion>
+  <Accordion title="403 invalid_session or 404 session_not_found">
+    The client reused a session that no longer matches the URL, or the session ended. Reconnect the server in your client to start a new session.
+  </Accordion>
+  <Accordion title="429 too_many_requests">
+    The connection sent too many requests in a short time. Wait a moment and try again.
+  </Accordion>
+  <Accordion title="The client can't connect at all">
+    The server uses Streamable HTTP: clients send each call as a `POST`. A client that only supports the older SSE transport can't connect. A browser `GET` on the URL returns `405`, which is expected.
+  </Accordion>
+</AccordionGroup>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="pgvector" icon="magnifying-glass" href="/pgvector">
+    Vector columns, indexes and search on Rivestack.
+  </Card>
+  <Card title="Backups" icon="clock-rotate-left" href="/backups">
+    Backup sets, point-in-time recovery and restores.
+  </Card>
+</CardGroup>
