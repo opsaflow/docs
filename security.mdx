@@ -9,8 +9,7 @@ All client connections to Rivestack databases **require SSL/TLS**. Unencrypted c
 
 | Setting | Value |
 |---------|-------|
-| Dedicated SSL mode | `verify-full` on port `6432` |
-| Hobby SSL mode | `sslmode=require` on port `5432` |
+| Recommended SSL mode | `verify-full` on port `6432` |
 | Minimum TLS version | TLS 1.2 |
 | Certificate | Let's Encrypt, signed by a public CA |
 
@@ -21,7 +20,7 @@ postgresql://user:pass@host:6432/mydb?sslmode=verify-full
 ```
 
 <Warning>
-  Dedicated plans use `sslmode=verify-full` on port `6432`. Keep the hostname from the dashboard, and do not replace it with a raw IP address. Hobby connects directly to Postgres on port `5432` with `sslmode=require`. There is no PgBouncer or pooler on Hobby.
+  Keep the hostname from the dashboard, and do not replace it with a raw IP address. `verify-full` checks the hostname against the certificate.
 </Warning>
 
 ## Data at rest
@@ -34,7 +33,7 @@ Contact [hi@rivestack.io](mailto:hi@rivestack.io) before placing data that requi
 
 ### Shared cloud firewall
 
-Database VMs are covered by one reconciled Hetzner Cloud Firewall selected by server labels. This avoids Hetzner's per-project firewall limit. It exposes only the two documented database service ports and restricts SSH to Rivestack operations CIDRs; all other unsolicited public inbound traffic is dropped by the cloud firewall. Dedicated hosts also drop raw public PostgreSQL traffic on `5432`, leaving that port for the Hobby shared service and private cluster traffic.
+Database VMs are covered by one reconciled Hetzner Cloud Firewall selected by server labels. This avoids Hetzner's per-project firewall limit. It exposes only the documented database service ports and restricts SSH to Rivestack operations CIDRs; all other unsolicited public inbound traffic is dropped by the cloud firewall. Database hosts also drop raw public PostgreSQL traffic on `5432`, which is used for private cluster traffic.
 
 Tenant allowlists are enforced on each database host, so adding customers does not create additional Hetzner firewalls:
 
@@ -62,10 +61,9 @@ Cluster nodes use tenant-private networks for database traffic and a regional pr
 
 | Port | Service | Access |
 |------|---------|--------|
-| 5432 | Hobby shared PostgreSQL | Direct to Postgres with `sslmode=require`. No PgBouncer or pooler. Up to 20 connections per database. |
 | 6432 | PostgreSQL through PgBouncer | Public endpoint, restricted by the cluster IP allowlist |
 
-The dashboard hostname points directly to the VM for a single-node dedicated cluster and to one Hetzner Load Balancer after the cluster is scaled to HA.
+The dashboard hostname points directly to the VM for a single node, and to a Hetzner Load Balancer for two or three nodes.
 
 ## Authentication
 
@@ -77,14 +75,15 @@ The dashboard hostname points directly to the VM for a single-node dedicated clu
 
 | Component | Details |
 |-----------|---------|
-| **Regions** | EU Central (Falkenstein), US East (Virginia), and Asia Pacific (Singapore, Solo only) |
-| **Dedicated plans** | Dedicated VMs per customer cluster |
+| **Locations** | Falkenstein, Nuremberg, Ashburn and Singapore |
+| **Servers** | Every node is its own VM, used by one customer |
+| **Storage** | The server's local NVMe disk, or a Hetzner Volume attached to it |
 | **Internal communication** | Private networks between cluster components |
 | **Backups** | pgBackRest to S3-compatible object storage, separate from database nodes |
 
 ## Compliance language
 
-Selecting EU Central keeps the provisioned database nodes in the EU region. Data residency alone is not a compliance certification. Rivestack does not claim a compliance standard or an at-rest encryption control unless it is explicitly stated in your agreement.
+Selecting Falkenstein or Nuremberg keeps the provisioned database nodes in the EU region. Data residency alone is not a compliance certification. Rivestack does not claim a compliance standard or an at-rest encryption control unless it is explicitly stated in your agreement.
 
 ## Reporting vulnerabilities
 

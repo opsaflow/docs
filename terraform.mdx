@@ -45,24 +45,15 @@ Get your API key from the [Rivestack Dashboard](https://app.rivestack.io). API k
 
 ## Node capacity
 
-HA clusters run on **prepaid node capacity**, not per-cluster billing. You buy a pool of nodes once, then Terraform (or the API) provisions clusters that draw from it, so there's no checkout in your `terraform apply` loop.
-
-<Steps>
-  <Step title="Buy capacity in the dashboard">
-    In the [Rivestack Dashboard](https://app.rivestack.io), go to **Billing → Subscribe to Nodes**, choose a server type (`starter`, `growth`, or `scale`) and a quantity, then complete checkout. This is the only step that involves payment.
-  </Step>
-  <Step title="Provision against the pool">
-    `terraform apply` draws nodes from your pool automatically, matching on `server_type`. A `growth` cluster with `node_count = 2` consumes two `growth` nodes from your `growth` pool. There is no extra charge per cluster.
-  </Step>
-</Steps>
-
 <Warning>
-  If your pool has no free nodes of the requested `server_type`, the API returns **402 Payment Required** (`no available nodes; subscribe to nodes from the billing page first`) and `terraform apply` fails. Buy more capacity of that server type, then re-run.
+  Terraform can't order new servers yet. It creates clusters from prepaid node plans (`starter`, `growth` and `scale`), and those plans are no longer sold. Create new databases in the [dashboard](https://app.rivestack.io).
 </Warning>
+
+If you already have a prepaid plan, `terraform apply` uses its free nodes and matches on `server_type`. A `growth` cluster with `node_count = 2` uses two `growth` nodes. If no matching node is free, the API returns **402 Payment Required** and `terraform apply` fails.
 
 ### Provision with the REST API
 
-If you don't use Terraform, call the same endpoint directly. Create an API key, buy capacity, then:
+With a prepaid plan, you can also call the endpoint directly:
 
 ```bash
 # Provision a cluster from your prepaid pool (draws a matching node automatically)

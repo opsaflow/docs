@@ -5,7 +5,7 @@ description: "Managed PostgreSQL with pgvector, pgvectorscale, automatic failove
 
 ## Managed PostgreSQL, built for production
 
-Rivestack gives you production-ready PostgreSQL databases with high availability, automated backups, and pgvector plus pgvectorscale for AI applications. Deploy in minutes, scale as you grow.
+Rivestack gives you production-ready PostgreSQL databases with high availability, automated backups, and pgvector plus pgvectorscale for AI applications. You choose the server and storage, and we run PostgreSQL.
 
 <CardGroup cols={2}>
   <Card title="Getting Started" icon="rocket" href="/getting-started">
@@ -18,7 +18,7 @@ Rivestack gives you production-ready PostgreSQL databases with high availability
     Store and query vector embeddings for AI applications.
   </Card>
   <Card title="Pricing" icon="credit-card" href="/pricing">
-    Dedicated Solo from $29/month, with a 7-day trial on the first subscription. HA clusters from $49/node/month.
+    Choose a server, location and storage. One monthly total in euros.
   </Card>
 </CardGroup>
 
@@ -32,7 +32,7 @@ Rivestack gives you production-ready PostgreSQL databases with high availability
     Multi-node clusters use Patroni-managed streaming replication and automatic primary routing. Applications should reconnect during failover, and asynchronous replication can lose recent unreplicated transactions.
   </Card>
   <Card title="Daily backups" icon="clock-rotate-left">
-    Automated daily backups with 7-day Solo or 14-day HA retention, plus point-in-time recovery within the retained WAL window.
+    Automated daily backups, kept 7 days on one node and 14 days on two or three. WAL is archived continuously.
   </Card>
 </Columns>
 
@@ -49,13 +49,13 @@ Rivestack gives you production-ready PostgreSQL databases with high availability
     How automatic failover and replication keep your data safe.
   </Card>
   <Card title="Backups & Restore" icon="clock-rotate-left" href="/backups">
-    Automated backups, retention policies, and point-in-time recovery.
+    Automated backups, retention and restores.
   </Card>
   <Card title="Monitoring" icon="chart-line" href="/monitoring">
     Real-time metrics for CPU, memory, TPS, connections, and more.
   </Card>
   <Card title="Scaling" icon="arrow-up-right-dots" href="/scaling">
-    Add or remove nodes to match your workload.
+    Choose the right size and move to a bigger server.
   </Card>
   <Card title="FAQ" icon="circle-question" href="/faq">
     Common questions about Rivestack.

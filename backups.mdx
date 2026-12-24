@@ -1,13 +1,13 @@
 ---
 title: "Backups & Restore"
-description: "Automated backups, retention policies, and point-in-time recovery"
+description: "Automated backups, retention and restores"
 ---
 
 ## Overview
 
-Rivestack Solo and HA clusters include automated daily backups stored in S3-compatible object storage. Backups use [pgBackRest](https://pgbackrest.org/), the industry-standard backup tool for PostgreSQL, with support for full backups and point-in-time recovery (PITR).
+Every database includes automated daily backups stored in S3-compatible object storage. Backups use [pgBackRest](https://pgbackrest.org/), which also archives WAL continuously.
 
-<Info>Automated backups are available on **Solo and HA clusters**. Hobby databases get daily full backups plus continuous WAL archiving, kept 14 days. Restores are whole-cluster and done by Rivestack support. There is no self-service per-database restore and no point-in-time recovery for customers.</Info>
+<Info>The first automatic backup runs at the next scheduled time. If you load important data before then, [take a backup yourself](#manual-backups).</Info>
 
 ## How backups work
 
@@ -26,7 +26,7 @@ By default, backups run **daily at 3:00 AM UTC**. You can customize the schedule
 
 ### View backup schedule
 
-1. Navigate to your HA cluster in the dashboard.
+1. Open your database in the dashboard.
 2. Open the **Backup** tab.
 3. The current schedule is shown at the top.
 
@@ -41,8 +41,8 @@ By default, backups run **daily at 3:00 AM UTC**. You can customize the schedule
 
 | Setting | Default |
 |---------|---------|
-| Full backup retention (Solo) | 7 days |
-| Full backup retention (HA clusters) | 14 days |
+| One node | 7 days |
+| Two or three nodes | 14 days |
 
 pgBackRest is configured to expire repository backups outside the retention window. Protected copies of manually triggered backups can remain visible after the original repository backup expires; contact support before relying on a protected copy for restore.
 
@@ -65,41 +65,18 @@ Each backup record shows:
 
 ## Restore
 
-Rivestack supports three restore methods:
-
-### Restore from latest backup
-
-Restores your cluster to the most recent successful backup.
+### Restore a backup
 
 1. Open the **Backup** tab.
-2. Click the restore icon on the desired backup.
-3. Select **Latest** as the restore type.
-4. Type "I confirm" to proceed.
-5. Click **Restore**.
+2. Open the restore dialog and select a backup.
+3. Type `RESTORE` to confirm.
+4. Start the restore.
 
-### Point-in-time recovery (PITR)
+<Warning>A restore replaces the data in your database. Take a backup first if you might need the current data.</Warning>
 
-Restore your cluster to any specific moment within your backup retention window. This is useful for recovering from accidental data deletion or corruption.
+### Restore to a chosen time
 
-1. Open the **Backup** tab.
-2. Click the restore icon.
-3. Select **PITR** as the restore type.
-4. Choose the target **date and time** (UTC).
-5. Type "I confirm" to proceed.
-6. Click **Restore**.
-
-<Warning>PITR requires continuous WAL archiving. The target timestamp must fall within the retention window of your backups.</Warning>
-
-### Restore from a specific backup
-
-Choose a specific backup from your history to restore from.
-
-1. Open the **Backup** tab.
-2. Click the restore icon.
-3. Select **Specific backup** as the restore type.
-4. Choose the backup from the dropdown.
-5. Type "I confirm" to proceed.
-6. Click **Restore**.
+The dashboard can't restore to a chosen time yet. WAL is archived continuously, so it is possible within your retention window. Contact [hi@rivestack.io](mailto:hi@rivestack.io) with the database name and the time in UTC.
 
 ## What to expect during a restore
 
@@ -114,7 +91,7 @@ Choose a specific backup from your history to restore from.
 View all past restore operations in the **Backup** tab. Each record shows:
 
 - Source backup
-- Restore type (latest, PITR, specific)
+- Restore type
 - Status (success, failed, running)
 - Start and finish timestamps
 - Error details (if failed)
