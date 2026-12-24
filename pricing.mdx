@@ -1,182 +1,116 @@
 ---
 title: "Pricing"
-description: "Plans, regions, and what's included"
+description: "Server, storage and monthly prices for managed PostgreSQL"
 ---
 
-## Plans
+You choose a Hetzner server, a location, the number of nodes and the storage. You pay one monthly total in euros, before VAT. There is no free trial.
 
-<CardGroup cols={3}>
-  <Card title="Hobby" icon="cube">
-    **$9/month**
+The [pricing page](https://rivestack.io/pricing) shows live prices and the servers in stock. The tables below were checked on 24 December 2026.
 
-    Shared Postgres for development and testing.
+## What the monthly total includes
 
-    - One database per Hobby subscription
-    - Up to 20 connections, direct to Postgres on port `5432` with `sslmode=require`
-    - No PgBouncer or pooler
-    - 5 GB soft quota, with an email warning at 80%. At 100%, connections are stopped and existing sessions are closed until usage drops below 90%
-    - pgvector + pgvectorscale on default database
-    - EU Central (`eu-central`) only
-    - No high availability, read replicas, or point-in-time recovery
-    - Deleted only when the subscription is cancelled or the account is deleted
-  </Card>
-  <Card title="Solo" icon="database">
-    **$29/month**
+- A server and an IPv4 address for each node
+- A load balancer, if you choose two or three nodes
+- A Volume for each node, if you choose Volume storage
+- PostgreSQL management: setup, monitoring, daily backups and WAL archiving
 
-    Single-tenant PostgreSQL on its own VM, no HA overhead.
+Queries, vectors and egress are not metered.
 
-    - 1 vCPU · 2 GB RAM (EU Central)
-    - 30 GB NVMe storage available
-    - Your own VM, not shared with other customers
-    - 500 pooled client connections
-    - Daily backups (7-day retention)
-    - SSL encryption
-    - Never deleted for inactivity
-    - $29 in every region
-  </Card>
-  <Card title="HA Cluster" icon="server">
-    **Starting at $49/node/month**
+## Servers
 
-    For production workloads with automatic failover.
+Prices are for one node with local NVMe, per month, before VAT.
 
-    - Dedicated infrastructure
-    - 1-3 nodes; automatic failover with 2+
-    - 2,000–10,000 pooled client connections by server type
-    - Automated daily backups (14-day retention)
-    - Point-in-time recovery
-    - Real-time monitoring
-    - pgvector + pgvectorscale enabled by default
-    - Email notifications
-    - EU Central & US East (not Singapore)
-  </Card>
-</CardGroup>
+### Germany: Falkenstein and Nuremberg
 
-## Per-region pricing
+| Server | vCPU | RAM | Local NVMe | Price |
+|--------|------|-----|------------|-------|
+| CPX12 | 1 shared | 2 GB | 40 GB | €20.38 |
+| CPX22 | 2 shared | 4 GB | 80 GB | €33.98 |
+| CPX32 | 4 shared | 8 GB | 160 GB | €61.18 |
+| CPX42 | 8 shared | 16 GB | 320 GB | €118.98 |
+| CCX13 | 2 dedicated | 8 GB | 80 GB | €73.93 |
+| CCX23 | 4 dedicated | 16 GB | 160 GB | €147.03 |
+| CCX33 | 8 dedicated | 32 GB | 240 GB | €236.28 |
 
-Pricing is set **per region** (USD/month). For HA tiers (Starter, Growth, Scale) the price is **per node**; Solo is a single node. **EU Central is the cheapest region** and US East is the most expensive. The HA tiers are offered in EU Central and US East; Singapore offers the Solo plan only.
+CX servers also appear here when Hetzner has them in stock. They have shared vCPUs and cost less than CPX.
 
-| Plan    | EU Central | US East | Asia Pacific (Singapore) |
-|---------|------------|---------|--------------------------|
-| Hobby   | $9         | —       | —                        |
-| Solo    | $29        | $29     | $29                      |
-| Starter | $49/node   | $59/node | —                       |
-| Growth  | $85/node   | $119/node | —                      |
-| Scale   | $159/node  | $229/node | —                      |
+### United States: Ashburn
 
-<Note>Singapore offers the Solo plan only; the HA tiers (Starter/Growth/Scale) are available in EU-Central and US-East.</Note>
+| Server | vCPU | RAM | Local NVMe | Price |
+|--------|------|-----|------------|-------|
+| CPX11 | 2 shared | 2 GB | 40 GB | €30.58 |
+| CPX21 | 3 shared | 4 GB | 80 GB | €55.23 |
+| CPX31 | 4 shared | 8 GB | 160 GB | €107.08 |
+| CPX41 | 8 shared | 16 GB | 240 GB | €205.68 |
+| CCX13 | 2 dedicated | 8 GB | 80 GB | €74.78 |
+| CCX23 | 4 dedicated | 16 GB | 160 GB | €149.58 |
+| CCX33 | 8 dedicated | 32 GB | 240 GB | €240.53 |
 
-<Info>Hobby is $9/month in EU Central only, and Solo is $29 in every region. For the HA tiers, EU Central is the cheapest; US East is priced higher to reflect regional infrastructure costs.</Info>
+### Singapore
 
-## Solo plan
+Singapore supports one node with local NVMe.
 
-Solo gives you a single-tenant PostgreSQL instance on its own VM at a fraction of the HA cluster price. It's a single node with no load balancer, making it ideal for dev/staging environments, personal projects, and small production apps that don't require high availability.
+| Server | vCPU | RAM | Local NVMe | Price |
+|--------|------|-----|------------|-------|
+| CPX12 | 1 shared | 2 GB | 40 GB | €27.18 |
+| CPX22 | 2 shared | 4 GB | 80 GB | €45.88 |
+| CPX32 | 4 shared | 8 GB | 160 GB | €84.13 |
+| CPX42 | 8 shared | 16 GB | 320 GB | €159.78 |
+| CCX13 | 2 dedicated | 8 GB | 80 GB | €92.63 |
+| CCX23 | 4 dedicated | 16 GB | 160 GB | €185.28 |
+| CCX33 | 8 dedicated | 32 GB | 240 GB | €297.48 |
 
-### Per-region hardware
+<Info>Every database runs on its own server. Shared vCPU means the physical CPU cores are shared with other Hetzner servers. CCX servers have dedicated cores.</Info>
 
-The VM type and price differ by region (see [Per-region pricing](#per-region-pricing) for the full price table, where EU Central is the cheapest):
+## Storage
 
-| Spec | EU Central (`cpx12`) | US East (`cpx11`) | Asia Pacific (`cpx12`) |
-|------|----------------------|-------------------|------------------------|
-| CPU | 1 vCPU (AMD) | 2 vCPU (AMD) | 1 vCPU (AMD) |
-| RAM | 2 GB | 2 GB | 2 GB |
-| Total disk | 40 GB NVMe | 40 GB NVMe | 40 GB NVMe |
-| **Available for PostgreSQL** | **30 GB** | **30 GB** | **30 GB** |
-| Price | $29/mo | $29/mo | $29/mo |
+| | Local NVMe | Volume |
+|-|------------|--------|
+| **Where it is** | On the server's own disk | Network storage attached to the server |
+| **Size** | Set by the server | 10 to 500 GB per node, in 10 GB steps |
+| **Price** | Included with the server | Added to the monthly total, by size |
+| **Locations** | All | Falkenstein, Nuremberg and Ashburn |
+| **Latency** | Lowest | Higher for reads that are not in memory |
 
-<Note>All regions run Solo on Hetzner's AMD **CPX** line (shared vCPU on AMD EPYC, faster and more reliably in stock than the older Intel CX line, not CPU-isolated). US East's `cpx11` over-delivers at 2 vCPU. Specs shown are the advertised minimums.</Note>
+Choose local NVMe unless you need more space than the server's disk. The operating system and PostgreSQL share the local disk, so leave free space.
 
-### What Solo includes
+<Note>Our [published benchmarks](https://rivestack.io/pgvector-benchmarks) ran on local NVMe. We have not benchmarked Volumes.</Note>
 
-| Feature | Details |
-|---------|---------|
-| **PostgreSQL 16, 17, 18** | Choose your major version at cluster creation |
-| **pgvector + pgvectorscale** | Vector search with HNSW, IVFFlat, and StreamingDiskANN indexes |
-| **Automated backups** | Daily, with 7-day retention |
-| **Monitoring** | CPU, memory, disk, connections |
-| **SSL/TLS** | Enforced on all connections |
-| **SQL Editor** | Run queries directly from the dashboard |
-| **Email notifications** | Provisioning and health alerts |
+## Example totals
 
-> **Note**: Solo does not include high availability, automatic failover, or a load balancer. DNS points directly to the VM's public IP. For production workloads that require HA, use a Starter or higher HA cluster.
+Falkenstein, per month, before VAT:
 
-## Upgrading from Hobby
+| Configuration | Monthly total |
+|---------------|---------------|
+| CPX12, 1 node, local NVMe | €20.38 |
+| CPX12, 2 nodes, local NVMe | €52.65 |
+| CPX22, 1 node, 100 GB Volume | €43.71 |
+| CPX22, 2 nodes, local NVMe | €79.85 |
+| CPX22, 2 nodes, 100 GB Volume per node | €99.30 |
+| CPX32, 3 nodes, local NVMe | €195.43 |
 
-Already on Hobby? You can upgrade a Hobby database to **Solo** in one click from the dashboard. We provision your dedicated VM and **migrate your data across automatically** (typically ~3 minutes). Your Hobby database stays online and untouched until you delete it, so you can verify everything first.
-
-## HA cluster server types
-
-HA clusters are available in three server configurations:
-
-| | Starter | Growth | Scale |
-|-|---------|--------|-------|
-| **vCPUs** | 2 | 4 | 8 |
-| **RAM** | 4 GB | 8 GB | 16 GB |
-| **Available storage** | 55 GB | 135 GB | 295 GB |
-| **Price (EU Central)** | $49/node/mo | $85/node/mo | $159/node/mo |
-
-Prices shown are for EU Central, the cheapest region. US East is higher. See [Per-region pricing](#per-region-pricing). All regions run on Hetzner's AMD CPX line (shared vCPU). HA clusters are available in EU Central and US East only; Singapore offers the Solo plan only. (US East Scale ships 215 GB available storage rather than 295 GB.)
-
-Storage listed is fully available for your PostgreSQL database. An additional 25 GB is reserved for the OS on each node.
-
-### Example pricing
-
-Examples below use **EU Central** rates (the cheapest region). For US East, substitute the per-node prices from the [Per-region pricing](#per-region-pricing) table. (HA clusters are not available in Singapore.)
-
-| Configuration | Monthly cost (EU Central) |
-|---------------|---------------------------|
-| Solo | $29/mo |
-| Starter, 1 node | $49/mo |
-| Growth, 2 nodes | $170/mo |
-| Growth, 3 nodes | $255/mo |
-| Scale, 2 nodes | $318/mo |
-
-## Regions
-
-| Region | Location | Hobby | Solo | HA |
-|--------|----------|-------|------|----|
-| EU Central | Falkenstein, Germany | Yes | Yes | Yes |
-| US East | Virginia, USA | No | Yes | Yes |
-| Asia Pacific | Singapore | No | Yes | No |
-
-Pricing varies by region, and **EU Central is the cheapest**. See [Per-region pricing](#per-region-pricing). Solo hardware specs also vary by region; see the Solo section above. **Singapore offers the Solo plan only; the HA tiers (Starter/Growth/Scale) are available in EU-Central and US-East.**
-
-## What's included in HA clusters
-
-Every HA cluster includes the following at no additional cost:
+## Included with every database
 
 | Feature | Details |
 |---------|---------|
-| **PostgreSQL 16, 17, 18** | Choose your major version at cluster creation |
-| **pgvector + pgvectorscale** | Vector search with HNSW, IVFFlat, and StreamingDiskANN indexes |
-| **Extensions** | uuid-ossp, pg_stat_statements, pgcrypto, and pg_trgm enabled by default; more available in the dashboard |
-| **Automated backups** | Daily, with 14-day retention |
-| **Point-in-time recovery** | Restore to any second within retention window |
-| **Monitoring** | CPU, memory, disk, TPS, connections, cache hit ratio |
-| **SSL/TLS** | Enforced on all connections |
-| **High availability** | Patroni-managed automatic failover with 2 or more nodes; applications reconnect during failover |
-| **Load balancing** | Automatic connection routing |
-| **Email notifications** | Provisioning, backups, health alerts |
-| **SQL Editor** | Run queries directly from the dashboard |
+| **PostgreSQL 16, 17 or 18** | Choose the major version when you create the database |
+| **pgvector and pgvectorscale** | HNSW, IVFFlat and StreamingDiskANN indexes |
+| **Backups** | Daily. Kept 7 days on one node, 14 days on two or three |
+| **Monitoring** | CPU, memory, disk, transactions, connections and cache hit ratio |
+| **SSL/TLS** | Required on every connection |
+| **Connection pooling** | PgBouncer in transaction mode. See [Limits](/limits#connection-limits) |
+| **SQL Editor** | Run queries from the dashboard |
+| **MCP server** | Connect AI agents to your database. See [MCP server](/mcp-server) |
+
+Two or three nodes add automatic failover. See [High availability](/high-availability).
 
 ## Billing
 
-- **Payment**: Credit card via our payment provider.
-- **Billing cycle**: Monthly, starting from cluster/database creation.
-- **Region pricing**: Prices are set per region (EU Central cheapest, US East most expensive). See [Per-region pricing](#per-region-pricing).
-- **Solo**: $29/month (all regions), a single node with no per-node scaling.
-- **HA clusters**: Adding or removing nodes updates your subscription immediately. Changes are prorated. The per-node rate depends on the cluster's region.
-- **Cancellation**: Cancel anytime from the Billing page. Your database remains active until the end of the current billing period.
+- **Payment**: by card at checkout, then monthly.
+- **Stock**: we check the server's stock again before you pay. If it sells out during payment, we refund you and cancel the order.
+- **Fixed setup**: the server, location, storage and number of nodes can't be changed after checkout. See [Scaling](/scaling).
+- **Cancellation**: cancel from the **Billing** page. Your database keeps running until the end of the paid period, then it is deleted. Export your data before that date.
 
-## Hobby limits
+## Earlier plans
 
-| Limit | Value |
-|-------|-------|
-| Databases | One per Hobby subscription |
-| Storage | 5 GB soft quota. Email warning at 80%. At 100%, connections are stopped and existing sessions are closed until usage drops below 90%. |
-| Connections | Up to 20 per database, direct to Postgres on port `5432` with `sslmode=require`. No PgBouncer or pooler. |
-| Region | EU Central (`eu-central`) only |
-| Backups | Daily full backups plus continuous WAL archiving, kept 14 days. Restores are whole-cluster and done by Rivestack support. No self-service per-database restore and no point-in-time recovery for customers. |
-| High availability | No |
-| Read replicas | No |
-| Point-in-time recovery | No |
-| Monitoring | Point-in-time snapshot of database size and percent of quota, active connections, cache hit ratio, transactions, rows, and deadlocks. No historical graphs, TPS or latency series, or alerts. |
+Hobby, Solo, Starter, Growth and Scale are no longer sold. If you already have one, your plan and price stay the same.

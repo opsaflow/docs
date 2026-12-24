@@ -83,9 +83,7 @@ Find your connection credentials in the Rivestack dashboard under the **Connecti
 | SSL Mode | Certificate and hostname verification | `verify-full` |
 
 <Note>
-  Port `6432` and `sslmode=verify-full` apply to every dedicated plan — Solo, Starter, Growth and Scale — on a
-  single node and after scaling to HA alike. Hobby connects directly to Postgres on port `5432` with `sslmode=require`. There is no PgBouncer or pooler, and each Hobby database accepts up to 20 connections. Copying the
-  connection string from the dashboard always gives you the right one.
+  Port `6432` is the same for one, two or three nodes. The dashboard's connection string uses `sslmode=require`, which works with every client. Use `verify-full` to also check the hostname.
 </Note>
 
 ## Connection string
@@ -104,7 +102,7 @@ postgresql://username:password@host:6432/dbname?sslmode=verify-full&sslrootcert=
 
 ## SSL / TLS
 
-All Rivestack connections **require SSL**. Unencrypted connections are rejected. Dedicated plans use `sslmode=verify-full` so the client also verifies the CA chain and confirms that the certificate matches the database hostname. Hobby connects directly to Postgres on port `5432` with `sslmode=require`.
+All Rivestack connections **require SSL**. Unencrypted connections are rejected. With `sslmode=verify-full`, the client also verifies the CA chain and confirms that the certificate matches the database hostname.
 
 There is no CA certificate to download. Rivestack certificates are issued by Let's Encrypt, which every operating system already trusts.
 
@@ -313,20 +311,18 @@ psql "postgresql://myuser:mypassword@rs-abc12345.eu.db.rivestack.io:6432/mydb?ss
 
 For HA clusters, connections are routed through a load balancer that automatically directs traffic to the primary node.
 
-All connections use port `6432` — the same port a single-node cluster uses. Scaling up to HA adds the load balancer without changing your connection string: the hostname and port both stay as they were. The load balancer handles failover automatically, and your application reconnects to the new primary without changing connection details.
+All connections use port `6432` for one, two or three nodes. The load balancer handles failover automatically, and your application reconnects to the new primary without changing connection details.
 
 ## Connection limits
 
-Hobby connects directly to Postgres on port `5432` with `sslmode=require`. There is no PgBouncer or pooler. Each Hobby database accepts up to 20 connections.
+You connect through PgBouncer in transaction mode. The limits depend on your server's RAM. Clients beyond the slot count wait briefly instead of failing.
 
-Dedicated plans connect through PgBouncer in transaction-pooling mode: the first number is how many client connections the pooled endpoint accepts, the second how many transactions execute on PostgreSQL at once per database. Clients beyond the slot count wait briefly instead of failing.
-
-| Plan | Client connections | Transaction slots per database |
-|------|--------------------|-------------------------------|
-| Solo | 500 | 20 |
-| Starter | 2,000 | 25 |
-| Growth | 5,000 | 30 |
-| Scale | 10,000 | 40 |
+| Server RAM | Client connections | Transaction slots per database |
+|------------|--------------------|-------------------------------|
+| 2 GB | 500 | 20 |
+| 4 GB | 2,000 | 25 |
+| 8 GB | 5,000 | 30 |
+| 16 GB or more | 10,000 | 40 |
 
 ## Troubleshooting
 
@@ -350,6 +346,6 @@ Dedicated plans connect through PgBouncer in transaction-pooling mode: the first
     to download.
   </Accordion>
   <Accordion title="Too many connections">
-    Hobby databases accept up to 20 direct connections to Postgres on port `5432` with `sslmode=require`. They do not use PgBouncer or a pooler. Dedicated plans accept 500 to 10,000 pooled client connections depending on server type, with 20 to 40 transaction slots per database; extra clients queue briefly rather than failing. See the connection limits table above.
+    Databases accept 500 to 10,000 client connections depending on the server's RAM, with 20 to 40 transaction slots per database; extra clients queue briefly rather than failing. See the connection limits table above.
   </Accordion>
 </AccordionGroup>

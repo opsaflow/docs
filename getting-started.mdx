@@ -5,75 +5,41 @@ description: "Create your first managed PostgreSQL cluster on Rivestack"
 
 ## Overview
 
-Rivestack is a managed PostgreSQL service that gives you production-ready databases in minutes. Start on a **dedicated Solo VM** ($29/month, with a 7-day trial on the first subscription), and step up to an **HA cluster** when you need automatic failover.
+Rivestack runs PostgreSQL for you on a Hetzner server you choose. Every database has its own server, with daily backups and monitoring included.
 
 <CardGroup cols={3}>
-  <Card title="7-day trial" icon="cube">
-    Your first Solo subscription includes a 7-day trial. A card is required at checkout.
+  <Card title="Choose a server" icon="server">
+    Shared or dedicated vCPU, in Germany, the United States or Singapore.
   </Card>
-  <Card title="Solo" icon="server">
-    Your own dedicated VM with daily backups, point-in-time recovery, and monitoring. $29/month in every region, never deleted.
+  <Card title="Choose storage" icon="hard-drive">
+    Local NVMe comes with the server. Volumes are network storage, up to 500 GB per node.
   </Card>
-  <Card title="HA Cluster" icon="shield-halved">
-    Dedicated infrastructure with backups and monitoring. Choose 2 or more nodes for automatic failover. Starting at $49/node/month.
+  <Card title="Choose nodes" icon="shield-halved">
+    One node, or two or three for automatic failover.
   </Card>
 </CardGroup>
 
-<Tip>Hobby is shared Postgres at $9/month in EU Central (`eu-central`) only: one database per subscription, up to 20 direct connections to Postgres on port `5432` with `sslmode=require`, and a 5 GB soft quota. At 80% you receive an email warning. At 100%, connections are stopped and existing sessions are closed until usage drops below 90%. You can [upgrade a Hobby database to Solo](/pricing#upgrading-from-hobby) in one click, and we migrate your data across automatically.</Tip>
-
-## Create your first cluster
+## Create your first database
 
 ### Step 1: Sign up
 
-Create your Rivestack account at [app.rivestack.io](https://app.rivestack.io). You can sign up with email or your existing GitHub or Google account.
+Create your account at [app.rivestack.io](https://app.rivestack.io). You can sign up with email, GitHub or Google.
 
 ### Step 2: Create a database
 
-<Tabs>
-  <Tab title="Solo trial">
-    New databases on this tab are Solo. Hobby is shared Postgres at $9/month in EU Central (`eu-central`) only: one database per subscription, up to 20 direct connections to Postgres on port `5432` with `sslmode=require`, and a 5 GB soft quota.
+1. From the dashboard, click **Create Database**.
+2. Enter a **name** and choose the **PostgreSQL version**: 16, 17 or 18.
+3. Choose a **location**: Falkenstein, Nuremberg, Ashburn or Singapore.
+4. Choose a **server**. Only servers in stock are listed.
+5. Choose the number of **nodes**. We recommend two or more for production. Singapore supports one.
+6. Choose the **storage**: local NVMe or a Volume. Volumes are not available in Singapore.
+7. Review the monthly total and complete checkout by card.
 
-    1. From the dashboard, click **Create Database**.
-    2. Enter a **name**.
-    3. Select **Solo**.
-    4. Choose your **region** (EU, US, or Singapore).
-    5. Complete checkout. The first Solo subscription includes a 7-day trial.
+You can watch the setup progress in the dashboard. It usually takes several minutes.
 
-    If you already have a Hobby database, upgrade it to Solo from the dashboard. The data is copied across and the Hobby database stays online until you delete it.
-  </Tab>
-  <Tab title="Solo">
-    1. From the dashboard, click **Create Database** (or **Upgrade** on an existing Hobby database). Hobby is shared Postgres at $9/month in EU Central (`eu-central`) only: one database per subscription, up to 20 direct connections to Postgres on port `5432` with `sslmode=require`, and a 5 GB soft quota.
-    2. Enter a **name**.
-    3. Select **Solo** as the plan.
-    4. Choose your **region** (EU, US, or Singapore). Solo is $29/month in every region. HA tiers cost more in US East than in EU Central. See [Pricing](/pricing#per-region-pricing).
-    5. Review the cost (from $29/month) and complete checkout.
+<Warning>The server, location, storage and number of nodes can't be changed later. To change them, [move to a new database](/scaling).</Warning>
 
-    Your dedicated VM provisions in ~3 minutes. If you upgraded a Hobby database, we migrate its data across automatically, and the Hobby database stays online until you delete it.
-  </Tab>
-  <Tab title="HA Cluster">
-    1. From the dashboard, click **Create Database**.
-    2. Enter a **cluster name**.
-    3. Select **HA Cluster** as the plan.
-    4. Choose your **region**:
-       - EU Central (Falkenstein, Germany)
-       - US East (Virginia)
-
-       <Note>HA clusters are available in EU Central and US East only. Singapore (Asia Pacific) offers the Solo plan only.</Note>
-    5. Select a **server type** (prices shown are EU Central, the cheapest region, detailed under [Per-region pricing](/pricing#per-region-pricing)):
-       | Type | vCPUs | RAM | Storage | Price (EU Central) |
-       |------|-------|-----|---------|--------------------|
-       | Starter | 2 | 4 GB | 55 GB | $49/node/mo |
-       | Growth | 4 | 8 GB | 135 GB | $85/node/mo |
-       | Scale | 8 | 16 GB | 295 GB | $159/node/mo |
-
-       Storage listed is fully available for your PostgreSQL database. 25 GB is reserved for the OS on each node.
-    6. Choose the **number of nodes** (1-3). We recommend 2 or more for high availability.
-    7. Review your total monthly cost and click **Create**.
-    8. Complete checkout via our payment provider.
-
-    <Info>Provisioning typically takes 7-10 minutes. You can watch the progress in real time on the dashboard.</Info>
-  </Tab>
-</Tabs>
+See [Pricing](/pricing) for servers and prices.
 
 ### Step 3: Connect
 
@@ -84,7 +50,7 @@ Once your database is ready, navigate to the **Connection** tab to find your cre
 - **Database**: Your database name
 - **Username**: Your database user
 - **Password**: Generated on creation (copy it from the dashboard)
-- **SSL Mode**: `verify-full` (recommended and shown in the dashboard)
+- **SSL Mode**: `require` in the dashboard's connection string. Use `verify-full` to also check the server's hostname
 
 Your connection string looks like this:
 
@@ -109,7 +75,7 @@ postgresql://username:password@rs-abc12345.eu.db.rivestack.io:6432/mydb?sslmode=
     All connections are encrypted with TLS. No unencrypted connections are allowed.
   </Card>
   <Card title="Automated Backups" icon="clock-rotate-left">
-    Solo and HA clusters include daily automated backups with point-in-time recovery.
+    Daily automated backups, kept 7 days on one node and 14 days on two or three.
   </Card>
 </Columns>
 

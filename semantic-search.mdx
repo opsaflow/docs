@@ -9,7 +9,7 @@ Semantic search ranks the rows of your own table by meaning. You type a question
 
 There is no separate vector store. The search is a SQL query on your database, so it always reads the rows as they are when it runs.
 
-Semantic search is on every plan. Hobby has lower daily limits than Solo and the other dedicated plans. See [Limits](#limits).
+Semantic search is included with every database, within daily [limits](#limits).
 
 ## Prepare a table
 
@@ -82,7 +82,7 @@ curl https://api.rivestack.io/api/ha/$DATABASE_ID/embed \
   -d '{"texts": ["How to rotate a database password"]}'
 ```
 
-The response holds `vectors`, one array per non-empty text, and `dimensions`, which is 1536. Write the vectors to your table with your own code. For Hobby, use `/api/databases/{id}/embed`.
+The response holds `vectors`, one array per non-empty text, and `dimensions`, which is 1536. Write the vectors to your table with your own code.
 
 ### From your own code
 
@@ -99,7 +99,7 @@ Any code that writes `text-embedding-3-small` vectors to the column works. Searc
 ## Search from the dashboard
 
 1. Open [**Semantic search**](https://app.rivestack.io/semantic-search) in the dashboard.
-2. Choose the **Database**. On a dedicated plan, also choose the database inside the cluster under **Schema database**.
+2. Choose the **Database**. Then choose the database inside it under **Schema database**.
 3. Choose the **Table**, the **Vector column**, and a **Display column** to show next to each result.
 4. Type a question and click **Search**.
 
@@ -119,10 +119,7 @@ If you have no vector table yet, click **Generate sample dataset**. Rivestack cr
 
 The dashboard uses the Rivestack API, and you can call the same endpoints. Create an API key in the dashboard under **Settings**. Keys start with `rsk_`. Send the key as a Bearer token.
 
-| Plan | Base URL |
-|------|----------|
-| Solo and other dedicated plans | `https://api.rivestack.io/api/ha/{id}` |
-| Hobby | `https://api.rivestack.io/api/databases/{id}` |
+The base URL is `https://api.rivestack.io/api/ha/{id}`.
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -131,7 +128,7 @@ The dashboard uses the Rivestack API, and you can call the same endpoints. Creat
 | `POST` | `/embed` | Embeds up to 20 texts |
 | `POST` | `/semantic/seed` | Creates the sample table |
 
-On a dedicated plan, add `?database=<name>` to target a database other than the cluster's default database. The full API reference is at `https://api.rivestack.io/api/openapi.json`.
+Add `?database=<name>` to target a database other than the cluster's default database. The full API reference is at `https://api.rivestack.io/api/openapi.json`.
 
 ### Run a search
 
@@ -171,7 +168,7 @@ The response has `columns`, `rows`, `row_count`, and `execution_ms`. For your ow
 
 ## Search from an AI agent
 
-The hosted [Rivestack MCP server](https://rivestack.io/mcp) has a `similarity_search` tool. MCP works with Solo and the other dedicated plans, not Hobby.
+The hosted [Rivestack MCP server](https://rivestack.io/mcp) has a `similarity_search` tool.
 
 - **With `query`**, the tool runs the same search as the dashboard on the cluster's default database. Pass `table`, `vector_column`, and optionally `text_column`. The question is embedded at 1536 dimensions, so the column must be `vector(1536)`.
 - **With `vector`**, an array of numbers you embedded yourself, the tool runs `ORDER BY <vector_column> <=> <vector> LIMIT <limit>` and returns whole rows. Use this for vectors from any model. You can pass `database` and `schema`, and `vector_column` defaults to `embedding`.
@@ -180,15 +177,15 @@ The hosted [Rivestack MCP server](https://rivestack.io/mcp) has a `similarity_se
 
 ## Limits
 
-| Limit | Solo and dedicated plans | Hobby |
-|-------|--------------------------|-------|
-| **Searches per day** | 500 | 50 |
-| **AI requests per day** | 500 | 50 |
-| **Rows per search** | 1 to 50 through the API, 10 in the dashboard | 1 to 50 through the API, 10 in the dashboard |
-| **Texts per embed request** | 20 | 20 |
-| **`embed()` calls per statement** | 10 | 10 |
-| **Question size** | Up to 1536 dimensions | Up to 1536 dimensions |
-| **Query timeout** | 30 seconds | 30 seconds |
+| Limit | Value |
+|-------|--------------------------|
+| **Searches per day** | 500 |
+| **AI requests per day** | 500 |
+| **Rows per search** | 1 to 50 through the API, 10 in the dashboard |
+| **Texts per embed request** | 20 |
+| **`embed()` calls per statement** | 10 |
+| **Question size** | Up to 1536 dimensions |
+| **Query timeout** | 30 seconds |
 
 Daily limits count per account, not per database, and reset at midnight UTC.
 
@@ -197,6 +194,6 @@ Daily limits count per account, not per database, and reset at midnight UTC.
 
 ## Data and cost
 
-Rivestack makes embeddings with its own OpenAI access, so you don't need an OpenAI API key. There is no charge per search or per embedding: semantic search is included in your plan, within the daily limits above. See [Pricing](/pricing) for plan prices.
+Rivestack makes embeddings with its own OpenAI access, so you don't need an OpenAI API key. There is no charge per search or per embedding: semantic search is included, within the daily limits above.
 
 Typed questions and any text you embed are sent to OpenAI to create the vector. OpenAI is listed on the [sub-processors page](https://rivestack.io/sub-processors).

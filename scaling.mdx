@@ -1,80 +1,48 @@
 ---
 title: "Scaling"
-description: "Scale your PostgreSQL cluster by adding or removing nodes"
+description: "Choose the right size, and move to a bigger server"
 ---
 
-## Overview
+## Your setup is fixed at checkout
 
-Rivestack HA clusters let you add or remove nodes (1 to 3 per cluster) through the dashboard, handled by our automated provisioning system. Added nodes are streaming-replication standbys that provide **high availability and automatic failover**. They are not read-serving replicas, so all client traffic (reads included) is routed to the primary. To increase query performance or fit a larger working set, choose a larger server type (see [Server types](#server-types) below).
+The server, location, storage size and number of nodes are set when you create a database. You can't change them later. To get a different setup, create a new database and move your data.
 
-<Info>On the **Solo** plan (a single dedicated node), failover isn't available. To add standby nodes and automatic failover, create an [HA cluster](/high-availability).</Info>
+<Info>Earlier Starter, Growth and Scale clusters can still add or remove nodes. See [Earlier plans](#earlier-plans).</Info>
 
-## Node limits
+## Choose a size
 
-| | Minimum | Maximum | Default |
-|-|---------|---------|---------|
-| **Nodes** | 1 | 3 | 2 |
+- **RAM** matters most for vector search. Pick a server whose memory can hold your index. The [pgvector cost calculator](https://rivestack.io/pgvector-cost-calculator) gives an estimate.
+- **Storage** needs room for growth, indexes and temporary files. Choose a [Volume](/pricing#storage) if the server's disk is too small.
+- **Nodes** add failover, not speed. Every query, including reads, goes to the primary. Choose two or three for production.
 
-<Info>We recommend running at least 2 nodes for production workloads to maintain high availability during failures.</Info>
+## Move to a different setup
 
-## Add a node
+1. Create a new database with the server, storage and nodes you want.
+2. Stop writes to the old database.
+3. Copy your data with `pg_dump` and `psql`. The [migration guide](https://rivestack.io/switch) lists the commands and checks.
+4. Point your application at the new connection string.
+5. Check the new database, then cancel the old subscription from the **Billing** page.
 
-1. Navigate to your cluster's detail page in the dashboard.
-2. Open the **Management** tab.
-3. Click **Add Node**.
-4. Review the cost impact (adds one node at your current plan's per-node price).
-5. Confirm the operation.
+Both subscriptions are billed while both databases run.
 
-### What happens
+## Earlier plans
 
-- A new server is provisioned in the same region as your cluster.
-- PostgreSQL is installed and configured to match your cluster settings.
-- The new node joins the cluster as a **replica** and begins streaming replication from the primary.
-- Prometheus exporters are configured for monitoring.
-- The operation typically takes 7-10 minutes.
-- You can track progress in real time via the dashboard.
+Starter, Growth and Scale clusters can have one to three nodes, and you can change that number from the dashboard.
 
-## Remove a node
+### Add a node
 
-1. Navigate to your cluster's detail page.
-2. Open the **Management** tab.
-3. Click **Remove Node**.
-4. Select the node to remove from the list.
-5. Type the node name to confirm.
-6. Confirm the operation.
+1. Open the cluster in the dashboard.
+2. Click **Add Node**.
+3. Review the cost and confirm.
 
-### What happens
+The new server joins as a replica and streams changes from the primary. This usually takes 7 to 10 minutes.
 
-- The selected node is removed from the cluster.
-- If the removed node was a replica, no failover occurs.
-- If the removed node was the primary, Patroni automatically promotes a replica to primary before removal.
-- The server is decommissioned.
-- Your subscription is updated to reflect the new node count.
+### Remove a node
 
-<Warning>You cannot remove a node if it would bring your cluster below 1 node. You also cannot remove nodes while another scaling or configuration operation is in progress.</Warning>
+1. Open the cluster in the dashboard.
+2. Choose the replica to remove and click **Remove Node**.
+3. Type the node name to confirm.
 
-## Scaling constraints
+You can't remove the current primary or the last node, or change nodes while a backup, restore or configuration job is running.
 
-- **One operation at a time**: You cannot add or remove nodes while another job (backup, restore, scaling, or configuration) is in progress.
-- **Cluster must be active**: Scaling is only available for clusters in an `active` state.
-- **No vertical scaling yet**: To change server type (e.g., Starter to Growth), create a new cluster and migrate your data. Vertical scaling is on our roadmap.
-
-## Billing impact
-
-Node changes take effect immediately on your subscription:
-
-- **Adding a node** increases your monthly cost by one unit of your plan price (e.g., +$85/mo for Growth).
-- **Removing a node** decreases your monthly cost accordingly.
-- Billing is prorated within the current billing cycle.
-
-## Server types
-
-If you need more resources, choose a larger server type when creating a new cluster:
-
-| Type | vCPUs | RAM | Available Storage | Price/node |
-|------|-------|-----|-------------------|-----------|
-| Starter | 2 | 4 GB | 55 GB | $49/mo |
-| Growth | 4 | 8 GB | 135 GB | $85/mo |
-| Scale | 8 | 16 GB | 295 GB | $159/mo |
-
-Storage listed is fully available for your PostgreSQL database. An additional 25 GB is reserved for the OS on each node.
+Your subscription changes with the number of nodes, prorated within the billing period.

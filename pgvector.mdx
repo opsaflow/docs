@@ -129,9 +129,9 @@ ALTER DATABASE appdb SET hnsw.ef_search = 100;
 ```
 
 <Warning>
-  **A plain session `SET hnsw.ef_search` is silently ignored.** Every dedicated plan (Solo, Starter, Growth, Scale) connects through PgBouncer in **transaction-pooling** mode on port `6432`, so a bare `SET hnsw.ef_search = 100;` runs in its own transaction and is reset before your next query, leaving you with the default (`40`) instead. Always either use `SET LOCAL` *inside the same transaction* as the query, or set a persistent default with `ALTER DATABASE appdb SET hnsw.ef_search = …` (or `ALTER ROLE appdb SET …`).
+  **A plain session `SET hnsw.ef_search` is silently ignored.** You connect through PgBouncer in **transaction-pooling** mode on port `6432`, so a bare `SET hnsw.ef_search = 100;` runs in its own transaction and is reset before your next query, leaving you with the default (`40`) instead. Always either use `SET LOCAL` *inside the same transaction* as the query, or set a persistent default with `ALTER DATABASE appdb SET hnsw.ef_search = …` (or `ALTER ROLE appdb SET …`).
 
-  Hobby databases connect directly to Postgres on port `5432` with `sslmode=require`. There is no PgBouncer or pooler, so a plain session `SET` works normally. The limitation still holds on HA clusters. The load balancer and source-filtering HAProxy gateway pass the TLS stream to PgBouncer rather than to PostgreSQL directly, so scaling up does not turn session-level `SET` back on.
+  This applies to one, two or three nodes.
 </Warning>
 
 ### IVFFlat index
@@ -207,24 +207,26 @@ context = "\n".join([row[0] for row in results])
 
 ## Benchmarks
 
-Measured pgvector performance across the tiers (AMD CPX, shared vCPU, local NVMe), 250,000 vectors at 1536 dimensions, HNSW `m=16` / `ef_construction=64`, cosine, from a same-region client over PgBouncer (`:6432`) and TLS, recall@10 vs exact KNN:
+Measured pgvector performance on four CPX servers with local NVMe, 250,000 vectors at 1536 dimensions, HNSW `m=16` / `ef_construction=64`, cosine, from a same-region client over PgBouncer (`:6432`) and TLS, recall@10 vs exact KNN:
 
-| Tier | vCPU / RAM | Hot capacity | Throughput | Recall@10 |
+| Server | vCPU / RAM | Hot capacity | Throughput | Recall@10 |
 |------|-----------|--------------|------------|-----------|
-| **Solo** | 1 / 2 GB | ~250K | ~980 QPS (4 clients), p50 3.8 ms | 0.90 |
-| **Starter** | 2 / 4 GB | ~350K | ~1,600 QPS (16 clients) | 0.93 |
-| **Growth** | 4 / 8 GB | ~600K | ~2,950 QPS (16 clients) | 0.94 |
-| **Scale** | 8 / 16 GB | ~1M | ~4,465 QPS (16 clients) | 0.95 |
+| **CPX12** | 1 / 2 GB | ~250K | ~980 QPS (4 clients), p50 3.8 ms | 0.93 |
+| **CPX22** | 2 / 4 GB | ~350K | ~1,600 QPS (16 clients) | 0.93 |
+| **CPX32** | 4 / 8 GB | ~600K | ~2,950 QPS (16 clients) | 0.94 |
+| **CPX42** | 8 / 16 GB | ~1M | ~4,465 QPS (16 clients) | 0.95 |
 
-Scale also builds and serves a 1M × 1536 index (~6 GB) hot: ~3,600 QPS at recall@10 0.74, p50 4.2 ms, 16 clients (index builds in ~9 min).
+CPX42 also builds and serves a 1M × 1536 index (~6 GB) hot: ~3,600 QPS at recall@10 0.74, p50 4.2 ms, 16 clients (index builds in ~9 min).
 
-<Info>CPX is AMD EPYC shared vCPU (not CPU-isolated); the gain over the older Intel CX line is faster cores and far better availability. QPS and p50 latency trade off across the concurrency curve, so each figure carries its recall and client count. Same-region network floor is ~0.3 to 0.5 ms per round-trip. Every operating point, with one-command reproduce steps: [measured pgvector benchmarks](https://rivestack.io/pgvector-benchmarks-measured).</Info>
+<Warning>These results are for local NVMe. We have not benchmarked Volumes, CX servers or dedicated CCX servers. Reads that are not in memory take longer on a Volume.</Warning>
+
+<Info>CPX servers have shared vCPUs. QPS and p50 latency trade off across the concurrency curve, so each figure carries its recall and client count. Same-region network floor is ~0.3 to 0.5 ms per round-trip. Every operating point, with one-command reproduce steps: [measured pgvector benchmarks](https://rivestack.io/pgvector-benchmarks#measured).</Info>
 
 ## Performance tips
 
 - **Always create an index** for tables over a few thousand rows. Without an index, pgvector scans every row.
 - **Use HNSW** as your default index type. It offers the best recall/speed trade-off.
 - **Benchmark StreamingDiskANN** when the vector graph is too large to keep comfortably in memory.
-- **Increase `ef_search`** if recall is too low. Start with 100 and increase as needed. Dedicated plans pool on `:6432`, and a plain session `SET` is dropped by transaction pooling, so set `hnsw.ef_search` and `ivfflat.probes` with `SET LOCAL` inside the query's transaction or via `ALTER DATABASE … SET`. Hobby connects directly on port `5432`, so a plain session `SET` works there.
+- **Increase `ef_search`** if recall is too low. Start with 100 and increase as needed. Connections are pooled on `:6432`, and a plain session `SET` is dropped by transaction pooling, so set `hnsw.ef_search` and `ivfflat.probes` with `SET LOCAL` inside the query's transaction or via `ALTER DATABASE … SET`.
 - **Batch inserts** for loading large datasets. Use `COPY` or multi-row `INSERT` for best throughput.
 - **Choose the right distance operator** for your use case. Cosine (`<=>`) is the most common for text embeddings.

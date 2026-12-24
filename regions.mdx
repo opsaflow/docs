@@ -1,58 +1,41 @@
 ---
 title: "Regions"
-description: "Available regions and data residency"
+description: "Available locations and data residency"
 ---
 
-## Available regions
+## Available locations
 
-Rivestack databases can be deployed in the following regions:
+| Location | Country | API region | Nodes | Storage |
+|----------|---------|------------|-------|---------|
+| **Falkenstein** | Germany | `eu-central` | 1 to 3 | Local NVMe or Volume |
+| **Nuremberg** | Germany | `eu-central` | 1 to 3 | Local NVMe or Volume |
+| **Ashburn** | United States | `us-east` | 1 to 3 | Local NVMe or Volume |
+| **Singapore** | Singapore | `ap` | 1 | Local NVMe |
 
-| Region | Location | Identifier | Hobby | Solo | HA |
-|--------|----------|------------|-------|------|-----|
-| **EU Central** | Falkenstein, Germany | `eu-central` | Yes | Yes | Yes |
-| **US East** | Virginia, USA | `us-east` | No | Yes | Yes |
-| **Asia Pacific** | Singapore | `ap` | No | Yes | No |
+The servers on offer and their prices differ by location. Germany is the cheapest. See [Pricing](/pricing).
 
-<Info>Pricing varies by region, and EU Central is the cheapest. See [Pricing](/pricing#per-region-pricing) for details.</Info>
+## Choosing a location
 
-<Note>Hobby is available in EU Central (`eu-central`) only. Singapore (Asia Pacific, `ap`) offers the **Solo** plan only. The HA tiers (Starter/Growth/Scale) are available in EU-Central and US-East.</Note>
+Choose the location closest to your application servers. You can't change it after you create the database.
 
-## Choosing a region
+| Your app is hosted in | Recommended location |
+|-----------------------|----------------------|
+| Europe | Falkenstein or Nuremberg |
+| North America | Ashburn |
+| Asia or Oceania | Singapore |
 
-Select the region closest to your application servers for the lowest latency. Once a database or cluster is created, its region cannot be changed.
+## Hostnames
 
-| Your app is hosted in | Recommended region |
-|-----------------------|-------------------|
-| Europe | EU Central |
-| North America | US East |
-| Asia / Oceania | Asia Pacific |
-| Other | Choose the nearest |
+| Location | Hostname pattern |
+|----------|------------------|
+| Falkenstein and Nuremberg | `rs-{id}.eu.db.rivestack.io` |
+| Ashburn | `rs-{id}.us-east.db.rivestack.io` |
+| Singapore | `rs-{id}.ap.db.rivestack.io` |
 
-## Region details
+## Data residency
 
-### EU Central: Falkenstein, Germany
+Databases in Falkenstein and Nuremberg run on servers in Germany, and their backups stay in the EU. If you need to know where backups are stored for Ashburn or Singapore, ask us at [hi@rivestack.io](mailto:hi@rivestack.io) before you order.
 
-- **Data residency**: All data stored within the EU
-- **Compliance**: GDPR-compliant data processing
-- **Hostname pattern**: `rs-{id}.eu.db.rivestack.io`
+## More than one location
 
-### US East: Virginia, USA
-
-- **Data residency**: All data stored within the US
-- **Hostname pattern**: `rs-{id}.us-east.db.rivestack.io`
-
-### Asia Pacific: Singapore
-
-- **Data residency**: All data stored within Singapore
-- **Hostname pattern**: `rs-{id}.ap.db.rivestack.io`
-- **Plan availability**: Solo only. The HA tiers (Starter/Growth/Scale) are available in EU-Central and US-East.
-
-## Cross-region considerations
-
-- Each database lives in a single region. There is no built-in cross-region replication.
-- Backups are stored in the same region as your database.
-- For multi-region architectures, create separate clusters in each region and handle replication at the application level.
-
-## Upcoming regions
-
-We're evaluating additional regions based on demand. If you need a specific region, reach out to [hi@rivestack.io](mailto:hi@rivestack.io).
+Each database lives in one location. There is no built-in replication between locations. Create a separate database in each one and handle replication in your application.

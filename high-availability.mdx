@@ -7,7 +7,7 @@ description: "How automatic failover keeps your database online"
 
 Rivestack HA clusters use [Patroni](https://github.com/patroni/patroni) for automatic failover and cluster management. When a primary node fails, an eligible replica can be promoted automatically; applications should expect a brief interruption and reconnect.
 
-<Info>Automatic failover requires an HA cluster (2+ nodes). [Hobby](/pricing) is shared Postgres and has no high availability, read replicas, or point-in-time recovery. [Solo](/pricing) is a single node and does not include failover. Solo is a good fit when you want dedicated, backed-up PostgreSQL but don't yet need multi-node resilience.</Info>
+<Info>Automatic failover requires an HA cluster (2+ nodes). Choose two or three nodes when you create the database, because you can't add them later. A single node has backups but no failover. Singapore supports one node.</Info>
 
 ## Architecture
 
@@ -85,7 +85,7 @@ Replication lag varies with write throughput, node load, and network conditions.
 
 ## Connection routing
 
-All connections use port `6432` — the same port a single-node cluster uses, so scaling to HA leaves your connection string untouched. The load balancer forwards only to the node whose Patroni `/primary` health check is healthy. Applications must reconnect after a failover.
+All connections use port `6432` for one, two or three nodes. The load balancer forwards only to the node whose Patroni `/primary` health check is healthy. Applications must reconnect after a failover.
 
 ## Best practices
 

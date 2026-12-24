@@ -4,14 +4,16 @@ description: "Frequently asked questions about Rivestack"
 ---
 
 <AccordionGroup>
-  <Accordion title="What's the difference between Hobby, Solo, and HA?">
-    - **Hobby ($9/mo)**: shared Postgres for development and testing, available in EU Central (`eu-central`) only. One database per Hobby subscription. Up to 20 connections, direct to Postgres on port `5432` with `sslmode=require`. No PgBouncer or pooler. 5 GB soft quota, with an email warning at 80%. At 100%, connections are stopped and existing sessions are closed until usage drops below 90%. No high availability or read replicas. Hobby databases get daily full backups plus continuous WAL archiving, kept 14 days. Restores are whole-cluster and done by Rivestack support. There is no self-service per-database restore and no point-in-time recovery for customers. A Hobby database is deleted only when its subscription is cancelled or the account is deleted.
-    - **Solo ($29/mo)**: your own single-tenant VM (1 vCPU · 2 GB RAM · 30 GB NVMe) with daily backups, point-in-time recovery, and monitoring. Single node, so no automatic failover, but never deleted. Ideal for small production apps.
-    - **HA Cluster (from $49/node/mo)**: dedicated infrastructure with 1 to 3 nodes. Choose at least 2 nodes for automatic failover; applications must retry connections during a failover.
+  <Accordion title="Should I choose one node or more?">
+    You choose a server and one, two or three nodes. One node is a single server with daily backups and no failover. Two or three nodes add automatic failover and a load balancer. Every node runs on its own server. See [Pricing](/pricing).
   </Accordion>
 
-  <Accordion title="How do I upgrade from Hobby to Solo?">
-    Open the Hobby database in your dashboard and click **Upgrade**. We provision your dedicated Solo VM and **migrate your data across automatically** (typically ~3 minutes). Your Hobby database stays online and untouched until you delete it, so you can verify everything first, then just point your app at the new host and credentials.
+  <Accordion title="What happened to Hobby, Solo, Starter, Growth and Scale?">
+    They are no longer sold. If you already have one, your plan and price stay the same.
+  </Accordion>
+
+  <Accordion title="Should I choose local NVMe or a Volume?">
+    Local NVMe is on the server's own disk. It is included and has the lowest latency. A Volume is network storage from 10 to 500 GB per node, for when you need more space than the server's disk. Reads that are not in memory take longer on a Volume. Our benchmarks ran on local NVMe only.
   </Accordion>
 
   <Accordion title="What PostgreSQL version does Rivestack use?">
@@ -31,70 +33,56 @@ description: "Frequently asked questions about Rivestack"
   </Accordion>
 
   <Accordion title="Are connections encrypted?">
-    Yes. All managed endpoints require TLS and use publicly trusted Let's Encrypt certificates. Dedicated plans use `sslmode=verify-full` so the client encrypts the connection and verifies the database hostname. Hobby connects directly to Postgres on port `5432` with `sslmode=require`. No custom CA download is needed.
+    Yes. All managed endpoints require TLS and use publicly trusted Let's Encrypt certificates. Use `sslmode=verify-full` to also check the database hostname. No custom CA download is needed.
   </Accordion>
 
   <Accordion title="What happens if a node fails?">
-    On HA clusters with 2 or more nodes, Patroni can promote a healthy replica and the load balancer keeps the same connection endpoint. Existing sessions disconnect, so applications must reconnect with bounded retries and backoff. Detection and promotion time depends on cluster and network conditions; Rivestack does not currently promise a fixed failover SLA. Because replication is asynchronous, a failure can also lose transactions that had not reached a replica.
+    With two or more nodes, Patroni can promote a healthy replica and the load balancer keeps the same connection endpoint. Existing sessions disconnect, so applications must reconnect with bounded retries and backoff. Detection and promotion time depends on cluster and network conditions; Rivestack does not currently promise a fixed failover SLA. Because replication is asynchronous, a failure can also lose transactions that had not reached a replica.
 
     Single-node clusters do not have automatic failover. We recommend at least 2 nodes for production.
   </Accordion>
 
   <Accordion title="How do backups work?">
-    Solo and HA clusters include automated daily backups via pgBackRest, stored in S3-compatible object storage. Retention is 7 days on Solo and 14 days on HA clusters. You can also trigger manual backups and restore to any point in time within the retention window. Hobby databases get daily full backups plus continuous WAL archiving, kept 14 days. Restores are whole-cluster and done by Rivestack support. There is no self-service per-database restore and no point-in-time recovery for customers. See the [Backups & Restore](/backups) guide for details.
+    pgBackRest takes a full backup every day and archives WAL continuously to S3-compatible object storage. Backups are kept 7 days on one node and 14 days on two or three. You can also take a backup yourself at any time. See [Backups and restore](/backups).
   </Accordion>
 
   <Accordion title="Can I restore to a specific point in time?">
-    Yes, on Solo and HA clusters. Continuous WAL archiving lets you restore to any second within your backup retention window. Initiate a restore from the Backup tab in the dashboard. Hobby does not include point-in-time recovery.
+    WAL is archived continuously, so a restore to a chosen time is possible within your retention window. The dashboard restores a specific backup. To restore to a time, contact [hi@rivestack.io](mailto:hi@rivestack.io).
   </Accordion>
 
-  <Accordion title="What regions are available?">
-    - **EU Central**: Falkenstein, Germany
-    - **US East**: Virginia, USA
-    - **Asia Pacific**: Singapore (Solo plan only)
-
-    Hobby is available in EU Central (`eu-central`) only. Solo is available in all regions. The HA tiers (Starter/Growth/Scale) are available in EU Central and US East only, so Singapore offers the Solo plan only. Pricing is set per region, and **EU Central is the cheapest**. See [Pricing](/pricing#per-region-pricing).
+  <Accordion title="What locations are available?">
+    Falkenstein and Nuremberg in Germany, Ashburn in the United States, and Singapore. Singapore supports one node with local NVMe. See [Regions](/regions).
   </Accordion>
 
-  <Accordion title="Can I scale my cluster?">
-    Yes. You can add or remove nodes (between 1 and 3) from the Management tab. Adding a node provisions a new replica that joins your cluster automatically. See the [Scaling](/scaling) guide.
-
-    Vertical scaling (changing server type) is not yet supported. To upgrade, create a new cluster with the desired server type and migrate your data.
+  <Accordion title="Can I resize my database?">
+    The server, storage and number of nodes are fixed at checkout. To change them, create a new database and move your data. See [Scaling](/scaling).
   </Accordion>
 
   <Accordion title="What are the connection limits?">
-    - **Hobby**: up to 20 connections per database, direct to Postgres on port `5432` with `sslmode=require`. No PgBouncer or pooler.
-    - **Solo**: 500 pooled client connections, 20 transaction slots per database
-    - **Starter**: 2,000 pooled client connections, 25 transaction slots
-    - **Growth**: 5,000 pooled client connections, 30 transaction slots
-    - **Scale**: 10,000 pooled client connections, 40 transaction slots
-
-    Dedicated plans connect through PgBouncer in transaction-pooling mode, so clients beyond the slot count queue briefly instead of failing. Adding HA nodes improves availability, not connection capacity. See [Limits](/limits) for the full explanation.
+    They depend on the server's RAM: 500 client connections on 2 GB, 2,000 on 4 GB, 5,000 on 8 GB, and 10,000 on 16 GB or more. PgBouncer shares 20 to 40 transaction slots per database between them, so extra clients wait briefly. See [Limits](/limits).
   </Accordion>
 
   <Accordion title="How is billing handled?">
-    Solo is a flat $29/month. HA clusters are billed monthly per node (from $49/node). Payment is processed via credit card through our payment provider. Scaling changes (adding/removing nodes) are prorated within your billing cycle. You can cancel anytime from the Billing page.
+    You pay one monthly total in euros, before VAT, by card. It covers the server, storage, backups and management. Cancel from the **Billing** page.
   </Accordion>
 
   <Accordion title="Can I cancel my subscription?">
-    Yes. Cancel anytime from the **Billing** page in the dashboard. Your cluster remains active until the end of the current billing period.
+    Yes, from the **Billing** page. Your database runs until the end of the paid period and is then deleted. Export your data before that date.
   </Accordion>
 
   <Accordion title="Where is my data stored?">
-    Dedicated-plan data is stored on servers in the region you selected (EU, US, or Singapore), and backup traffic is sent to S3-compatible object storage over TLS. Database connections are encrypted in transit. Rivestack does not currently advertise application-level, customer-managed, or pgBackRest repository encryption at rest; contact us before relying on a specific at-rest encryption or compliance requirement.
+    Your data is stored on servers in the location you chose, and backup traffic is sent to S3-compatible object storage over TLS. Database connections are encrypted in transit. Rivestack does not currently advertise application-level, customer-managed, or pgBackRest repository encryption at rest; contact us before relying on a specific at-rest encryption or compliance requirement.
   </Accordion>
 
   <Accordion title="Do you support read replicas?">
-    Not as read-serving replicas yet. Hobby has no read replicas. HA clusters with 2 or more nodes run streaming-replication standbys for **automatic failover**. Dedicated connections go through port `6432`, and the load balancer routes every query (reads included) to the primary. A separate read-only replica endpoint that lets you offload reads is on our roadmap.
+    Not yet. Standby nodes are for automatic failover. Every query, including reads, goes to the primary.
   </Accordion>
 
-  <Accordion title="Is there a free trial for HA clusters?">
-    There is no free trial for HA clusters. Hobby is shared Postgres at $9/month in EU Central (`eu-central`) only, with one database per subscription, up to 20 direct connections on port `5432` (`sslmode=require`), and a 5 GB soft quota.
+  <Accordion title="Is there a free trial?">
+    No. New databases are paid from the first month. You can cancel at any time.
   </Accordion>
 
   <Accordion title="How do I monitor my database?">
-    On Solo and HA clusters, the dashboard provides real-time metrics including TPS, connections, CPU, memory, disk I/O, cache hit ratio, and replication lag. You can view historical data over 1 hour, 24 hours, or 7 days. See the [Monitoring](/monitoring) guide.
-
-    Hobby shows a point-in-time snapshot of database size and percent of quota, active connections, cache hit ratio, transactions, rows, and deadlocks. Hobby has no historical graphs, TPS or latency series, or alerts.
+    The dashboard provides real-time metrics including TPS, connections, CPU, memory, disk I/O, cache hit ratio, and replication lag. You can view historical data over 1 hour, 24 hours, or 7 days. See the [Monitoring](/monitoring) guide.
   </Accordion>
 </AccordionGroup>

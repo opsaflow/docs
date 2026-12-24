@@ -12,8 +12,8 @@ Rivestack runs a hosted MCP server at `https://mcp.rivestack.io/mcp`. Add it to 
 ## Before you start
 
 - You need a Rivestack account. OAuth sign-in requires a verified email address.
-- The SQL, schema, vector and backup tools work on Solo and HA databases.
-- Hobby databases appear in `list_databases` and `get_database`. The SQL, schema, vector and backup tools refuse them.
+- The SQL, schema, vector and backup tools work on every database you can order today.
+- Earlier Hobby databases appear in `list_databases` and `get_database`. The SQL, schema, vector and backup tools refuse them.
 
 ## Connect your client
 
@@ -182,11 +182,11 @@ The server has 18 tools in six groups. The 13 read tools are on by default. The 
 
 | Tool | Group | What it does |
 |------|-------|--------------|
-| `create_database` | `account` | Provisions a Solo or HA database. The first call returns a price preview, and a second confirmed call provisions it. |
+| `create_database` | `account` | Creates a database from an earlier prepaid node plan. To order a new server, use the [dashboard](https://app.rivestack.io). |
 | `apply_migration` | `schema` | Runs a SQL migration and records it in the activity log. Multiple statements are allowed. |
 | `create_vector_table` | `vector` | Creates a pgvector table with `id`, `content`, `metadata` and `embedding` columns. The default is 1536 dimensions. |
 | `create_index` | `vector` | Creates an HNSW index, or a DiskANN index through pgvectorscale. Distance can be `cosine`, `l2` or `ip`. |
-| `restore_from_backup` | `ops` | Restores a backup set or a point in time onto the database. The first call returns a preview, and a second confirmed call runs it. |
+| `restore_from_backup` | `ops` | Restores a backup set onto the database. The first call returns a preview, and a second confirmed call runs it. |
 
 <Warning>
   `restore_from_backup` overwrites the database in place. It does not create a second database.
@@ -221,7 +221,7 @@ The server has 18 tools in six groups. The 13 read tools are on by default. The 
     The connection is not pinned to a database, so the tool needs a `database_id` such as `ha:123`. Ask your agent to run `list_databases` first, or add `database=ha:123` to the URL.
   </Accordion>
   <Accordion title="database ... is a legacy shared database">
-    Hobby databases are listed, but the SQL, schema, vector and backup tools only work on Solo and HA databases.
+    Earlier Hobby databases are listed, but the SQL, schema, vector and backup tools don't work on them.
   </Accordion>
   <Accordion title="read-only mode accepts exactly one SQL statement">
     Send one statement per `execute_sql` call. `BEGIN`, `COMMIT` and other transaction control statements are also rejected in read-only mode.
@@ -236,7 +236,7 @@ The server has 18 tools in six groups. The 13 read tools are on by default. The 
     A confirmation token lasts 10 minutes and only works with the exact arguments from the preview. Call the tool again without `confirm` to get a new preview.
   </Accordion>
   <Accordion title="no available nodes; subscribe to nodes from the billing page first">
-    `create_database` uses capacity from a subscription for that plan and region. Subscribe on the billing page in the [dashboard](https://app.rivestack.io), then ask your agent to try again.
+    `create_database` needs free nodes on an earlier prepaid plan, and those plans are no longer sold. Create the database in the [dashboard](https://app.rivestack.io) instead. Your agent can use it once it is running.
   </Accordion>
   <Accordion title="403 invalid_session or 404 session_not_found">
     The client reused a session that no longer matches the URL, or the session ended. Reconnect the server in your client to start a new session.
@@ -256,6 +256,6 @@ The server has 18 tools in six groups. The 13 read tools are on by default. The 
     Vector columns, indexes and search on Rivestack.
   </Card>
   <Card title="Backups" icon="clock-rotate-left" href="/backups">
-    Backup sets, point-in-time recovery and restores.
+    Backup sets, retention and restores.
   </Card>
 </CardGroup>
