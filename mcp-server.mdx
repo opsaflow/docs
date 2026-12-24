@@ -182,7 +182,7 @@ The server has 18 tools in six groups. The 13 read tools are on by default. The 
 
 | Tool | Group | What it does |
 |------|-------|--------------|
-| `create_database` | `account` | Creates a database from an earlier prepaid node plan. To order a new server, use the [dashboard](https://app.rivestack.io). |
+| `create_database` | `account` | Lists servers in stock, prices the one you choose and returns a checkout link. The database is created after you pay. |
 | `apply_migration` | `schema` | Runs a SQL migration and records it in the activity log. Multiple statements are allowed. |
 | `create_vector_table` | `vector` | Creates a pgvector table with `id`, `content`, `metadata` and `embedding` columns. The default is 1536 dimensions. |
 | `create_index` | `vector` | Creates an HNSW index, or a DiskANN index through pgvectorscale. Distance can be `cosine`, `l2` or `ip`. |
@@ -197,7 +197,7 @@ The server has 18 tools in six groups. The 13 read tools are on by default. The 
 - **Read-only by default.** The URL defaults to `read_only=true` and the write tools are hidden. In read-only mode, SQL runs inside a PostgreSQL `READ ONLY` transaction, so PostgreSQL itself rejects writes.
 - **One statement at a time.** In read-only mode, `execute_sql` accepts exactly one statement and rejects transaction control such as `BEGIN` or `COMMIT`. Each statement has a 30-second timeout.
 - **Writes need two switches.** The URL must say `read_only=false`, and the credential must allow writes: an OAuth sign-in where you chose **Read and write**, or an API key.
-- **Preview, then confirm.** `create_database` and `restore_from_backup` return a preview and a `confirmation_token` first. The action runs only on a second call with `confirm=true` and that token. The token is bound to your account, the tool and the exact arguments, and it expires after 10 minutes.
+- **Preview, then confirm.** `restore_from_backup` returns a preview and a `confirmation_token` first. So does `create_database` on an earlier prepaid node plan. The action runs only on a second call with `confirm=true` and that token. The token is bound to your account, the tool and the exact arguments, and it expires after 10 minutes.
 - **Changes leave a record.** `apply_migration`, `create_vector_table` and `create_index` are written to the database activity log, which `get_logs` reads.
 - **Bounded results.** A tool returns at most 50 rows, 400 characters per cell and 24 KB of output.
 - **No tool deletes a database.** With writes on, `execute_sql` and `apply_migration` can still run destructive SQL such as `DROP TABLE`. Keep write connections pinned to a database you can restore.
@@ -236,7 +236,7 @@ The server has 18 tools in six groups. The 13 read tools are on by default. The 
     A confirmation token lasts 10 minutes and only works with the exact arguments from the preview. Call the tool again without `confirm` to get a new preview.
   </Accordion>
   <Accordion title="no available nodes; subscribe to nodes from the billing page first">
-    `create_database` needs free nodes on an earlier prepaid plan, and those plans are no longer sold. Create the database in the [dashboard](https://app.rivestack.io) instead. Your agent can use it once it is running.
+    The agent asked for an earlier plan, such as `solo` or `starter`, and your account has no free nodes on it. Ask it to call `create_database` without `server_type`. It then lists the servers in stock and returns a checkout link.
   </Accordion>
   <Accordion title="403 invalid_session or 404 session_not_found">
     The client reused a session that no longer matches the URL, or the session ended. Reconnect the server in your client to start a new session.
