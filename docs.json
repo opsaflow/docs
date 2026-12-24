@@ -51,7 +51,6 @@
             "pages": [
               "pricing",
               "limits",
-              "terraform",
               "faq"
             ]
           },
@@ -109,6 +108,10 @@
    ]
   },
   "redirects": [
+    {
+      "source": "/terraform",
+      "destination": "/"
+    },
     {
       "source": "/api-reference/introduction",
       "destination": "/"
