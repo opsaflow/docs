@@ -76,7 +76,11 @@ Each backup record shows:
 
 ### Restore to a chosen time
 
-The dashboard can't restore to a chosen time yet. WAL is archived continuously, so it is possible within your retention window. Contact [hi@rivestack.io](mailto:hi@rivestack.io) with the database name and the time in UTC.
+On the **Backup** tab, choose **Restore**, then **An exact time**. You can pick any second from the earliest time shown up to now.
+
+- The window starts after your first backup has finished, and goes back 7 days on one node or 14 days on two or three nodes.
+- The restore overwrites the current database. Changes made after the time you choose are lost.
+- After any restore, the window starts again once the next backup has finished.
 
 ## What to expect during a restore
 
