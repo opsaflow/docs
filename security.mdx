@@ -55,7 +55,7 @@ Changes are applied asynchronously to every cluster node. Existing established c
 
 ### Private networking
 
-Cluster nodes use tenant-private networks for database traffic and a regional private network for the distributed consensus service. Private-network placement is not a substitute for authentication or encryption, so client access is still protected by TLS and database credentials.
+Cluster nodes use tenant-private networks for database traffic. The distributed consensus service runs on the database's own nodes when it has one node or three. Two-node databases, and databases created before 25 December 2026, reach it over a regional private network. Private-network placement is not a substitute for authentication or encryption, so client access is still protected by TLS and database credentials.
 
 ### Public port
 
@@ -75,7 +75,7 @@ The dashboard hostname points directly to the VM for a single node, and to a Het
 
 | Component | Details |
 |-----------|---------|
-| **Locations** | Falkenstein, Nuremberg, Ashburn and Singapore |
+| **Locations** | Falkenstein, Nuremberg, Helsinki, Ashburn, Hillsboro and Singapore |
 | **Servers** | Every node is its own VM, used by one customer |
 | **Storage** | The server's local NVMe disk, or a Hetzner Volume attached to it |
 | **Internal communication** | Private networks between cluster components |
@@ -83,7 +83,7 @@ The dashboard hostname points directly to the VM for a single node, and to a Het
 
 ## Compliance language
 
-Selecting Falkenstein or Nuremberg keeps the provisioned database nodes in the EU region. Data residency alone is not a compliance certification. Rivestack does not claim a compliance standard or an at-rest encryption control unless it is explicitly stated in your agreement.
+Selecting Falkenstein, Nuremberg or Helsinki keeps the provisioned database nodes in the EU. Data residency alone is not a compliance certification. Rivestack does not claim a compliance standard or an at-rest encryption control unless it is explicitly stated in your agreement.
 
 ## Reporting vulnerabilities
 
