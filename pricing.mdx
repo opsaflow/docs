@@ -5,7 +5,7 @@ description: "Server, storage and monthly prices for managed PostgreSQL"
 
 You choose a Hetzner server, a location, the number of nodes and the storage. You pay one monthly total in euros, before VAT. There is no free trial.
 
-The [pricing page](https://rivestack.io/pricing) shows live prices and the servers in stock. The tables below were checked on 24 December 2026.
+The [pricing page](https://rivestack.io/pricing) shows live prices and the servers in stock. The tables below were checked on 25 December 2026.
 
 ## What the monthly total includes
 
@@ -34,7 +34,21 @@ Prices are for one node with local NVMe, per month, before VAT.
 
 CX servers also appear here when Hetzner has them in stock. They have shared vCPUs and cost less than CPX.
 
-### United States: Ashburn
+### Finland: Helsinki
+
+| Server | Price | vCPU | RAM | NVMe |
+| -------- | ------- | ------ | ----- | ------------ |
+| CPX12 | €16.98 | 1 shared | 2 GB | 40 GB |
+| CPX22 | €28.88 | 2 shared | 4 GB | 80 GB |
+| CPX32 | €51.83 | 4 shared | 8 GB | 160 GB |
+| CPX42 | €101.13 | 8 shared | 16 GB | 320 GB |
+| CCX13 | €62.88 | 2 dedicated | 8 GB | 80 GB |
+| CCX23 | €124.93 | 4 dedicated | 16 GB | 160 GB |
+| CCX33 | €200.58 | 8 dedicated | 32 GB | 240 GB |
+
+### United States: Ashburn and Hillsboro
+
+Hillsboro runs one node or three, on local NVMe.
 
 | Server | Price | vCPU | RAM | NVMe |
 | -------- | ------- | ------ | ----- | ------------ |
@@ -48,7 +62,7 @@ CX servers also appear here when Hetzner has them in stock. They have shared vCP
 
 ### Singapore
 
-Singapore supports one node with local NVMe.
+Singapore runs one node or three, on local NVMe.
 
 | Server | Price | vCPU | RAM | NVMe |
 | -------- | ------- | ------ | ----- | ------------ |
@@ -69,7 +83,7 @@ Singapore supports one node with local NVMe.
 | **Where it is** | On the server's own disk | Network storage attached to the server |
 | **Size** | Set by the server | 10 to 500 GB per node, in 10 GB steps |
 | **Price** | Included with the server | Added to the monthly total, by size |
-| **Locations** | All | Falkenstein, Nuremberg and Ashburn |
+| **Locations** | All | Falkenstein, Nuremberg, Helsinki and Ashburn |
 | **Latency** | Lowest | Higher for reads that are not in memory |
 
 Choose local NVMe unless you need more space than the server's disk. The operating system and PostgreSQL share the local disk, so leave free space.

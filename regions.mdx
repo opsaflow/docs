@@ -9,10 +9,14 @@ description: "Available locations and data residency"
 |----------|---------|------------|-------|---------|
 | **Falkenstein** | Germany | `eu-central` | 1 to 3 | Local NVMe or Volume |
 | **Nuremberg** | Germany | `eu-central` | 1 to 3 | Local NVMe or Volume |
+| **Helsinki** | Finland | `eu-central` | 1 to 3 | Local NVMe or Volume |
 | **Ashburn** | United States | `us-east` | 1 to 3 | Local NVMe or Volume |
-| **Singapore** | Singapore | `ap` | 1 | Local NVMe |
+| **Hillsboro** | United States | `us-west` | 1 or 3 | Local NVMe |
+| **Singapore** | Singapore | `ap` | 1 or 3 | Local NVMe |
 
-The servers on offer and their prices differ by location. Germany is the cheapest. See [Pricing](/pricing).
+The servers on offer and their prices differ by location. See [Pricing](/pricing).
+
+Hillsboro and Singapore run one node or three. Two nodes and Volumes are available in Falkenstein, Nuremberg, Helsinki and Ashburn.
 
 ## Choosing a location
 
@@ -20,21 +24,22 @@ Choose the location closest to your application servers. You can't change it aft
 
 | Your app is hosted in | Recommended location |
 |-----------------------|----------------------|
-| Europe | Falkenstein or Nuremberg |
-| North America | Ashburn |
+| Europe | Falkenstein, Nuremberg or Helsinki |
+| North America | Ashburn in the east, Hillsboro in the west |
 | Asia or Oceania | Singapore |
 
 ## Hostnames
 
 | Location | Hostname pattern |
 |----------|------------------|
-| Falkenstein and Nuremberg | `rs-{id}.eu.db.rivestack.io` |
+| Falkenstein, Nuremberg and Helsinki | `rs-{id}.eu.db.rivestack.io` |
 | Ashburn | `rs-{id}.us-east.db.rivestack.io` |
+| Hillsboro | `rs-{id}.us-west.db.rivestack.io` |
 | Singapore | `rs-{id}.ap.db.rivestack.io` |
 
 ## Data residency
 
-Databases in Falkenstein and Nuremberg run on servers in Germany, and their backups stay in the EU. If you need to know where backups are stored for Ashburn or Singapore, ask us at [hi@rivestack.io](mailto:hi@rivestack.io) before you order.
+Databases in Falkenstein and Nuremberg run on servers in Germany, and databases in Helsinki on servers in Finland. Their backups stay in the EU. If you need to know where backups are stored for Ashburn, Hillsboro or Singapore, ask us at [hi@rivestack.io](mailto:hi@rivestack.io) before you order.
 
 ## More than one location
 

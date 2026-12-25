@@ -7,7 +7,7 @@ description: "How automatic failover keeps your database online"
 
 Rivestack HA clusters use [Patroni](https://github.com/patroni/patroni) for automatic failover and cluster management. When a primary node fails, an eligible replica can be promoted automatically; applications should expect a brief interruption and reconnect.
 
-<Info>Automatic failover requires an HA cluster (2+ nodes). Choose two or three nodes when you create the database, because you can't add them later. A single node has backups but no failover. Singapore supports one node.</Info>
+<Info>Automatic failover requires an HA cluster (2+ nodes). Choose two or three nodes when you create the database, because you can't add them later. A single node has backups but no failover. Hillsboro and Singapore offer three nodes, not two.</Info>
 
 ## Architecture
 
