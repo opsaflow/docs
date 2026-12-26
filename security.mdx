@@ -55,7 +55,7 @@ Changes are applied asynchronously to every cluster node. Existing established c
 
 ### Private networking
 
-Cluster nodes use tenant-private networks for database traffic. The distributed consensus service runs on the database's own nodes when it has one node or three. Two-node databases, and databases created before 25 December 2026, reach it over a regional private network. Private-network placement is not a substitute for authentication or encryption, so client access is still protected by TLS and database credentials.
+Cluster nodes use tenant-private networks for database traffic. The distributed consensus service runs on the database's own servers. A two-node database has a small third server on its private network that holds no data and only takes part in the vote. Two-node databases created before 26 December 2026, and all databases created before 25 December 2026, reach a regional service over a regional private network instead. Private-network placement is not a substitute for authentication or encryption, so client access is still protected by TLS and database credentials.
 
 ### Public port
 
