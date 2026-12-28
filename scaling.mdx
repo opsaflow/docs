@@ -1,27 +1,105 @@
 ---
 title: "Scaling"
-description: "Choose the right size, and move to a bigger server"
+description: "Change the server, the storage and the number of nodes of a running database"
 ---
 
-## Your setup is fixed at checkout
+## What you can change
 
-The server, location, storage size and number of nodes are set when you create a database. You can't change them later. To get a different setup, create a new database and move your data.
+You can change three things on a database after you create it. Each one is a button on the database's page in the dashboard, and each shows the new monthly price before you confirm.
 
-<Info>Earlier Starter, Growth and Scale clusters can still add or remove nodes. See [Earlier plans](#earlier-plans).</Info>
+| What | Button | What your database does meanwhile |
+|------|--------|-----------------------------------|
+| Server (vCPUs and memory) | **Change server** | One node: unavailable for about a minute. Two or three nodes: pauses for about 20 seconds, once. |
+| Storage on a Volume | **Add space** | Keeps running. Nothing restarts. |
+| Number of nodes | **Servers** | Keeps running. Pauses for about 20 seconds, once, if the node that leaves is the primary. |
+
+Two things stay as you chose them: the location, and whether your data is on local NVMe or on a Volume. To change either, [move to a new database](#move-to-a-different-setup).
+
+A change needs an active subscription. After you cancel, the database keeps running until the end of the paid period, but it can no longer be changed. When a change is not possible right now, the dialog says why.
+
+<Info>This page is about databases ordered by server. Earlier Starter, Growth and Scale clusters work differently. See [Earlier plans](#earlier-plans).</Info>
 
 ## Choose a size
 
 - **RAM** matters most for vector search. Pick a server whose memory can hold your index. The [pgvector cost calculator](https://rivestack.io/pgvector-cost-calculator) gives an estimate.
-- **Storage** needs room for growth, indexes and temporary files. Choose a [Volume](/pricing#storage) if the server's disk is too small.
+- **Storage** needs room for growth, indexes and temporary files. Choose a [Volume](/pricing#storage) if the server's disk is too small, or if you want to add space later.
 - **Nodes** add failover, not speed. Every query, including reads, goes to the primary. Choose two or three for production.
+
+## Change the server
+
+Move the database to a server with more or less CPU and memory, at the same location.
+
+1. Open the database in the dashboard and click **Change server**.
+2. Choose one of the servers listed. Only servers in stock at your location are offered.
+3. Check the new monthly price and confirm.
+
+What to expect:
+
+- **One node**: the database is unavailable for about a minute while its server restarts.
+- **Two or three nodes**: the servers change one at a time. The database pauses for about 20 seconds, once, when the primary moves to another node. Your application needs to reconnect.
+- Storage stays the size it is. Your data is not touched.
+- The address your applications connect to stays the same.
+- A server whose own disk is smaller than the one you have now is listed but can't be chosen, also when your data is on a Volume. A disk can't be made smaller.
+
+Changing the server works in every location.
+
+## Add space
+
+Give a database on a Volume more storage.
+
+1. Open the database in the dashboard and click **Add space**.
+2. Enter the new size, in steps of 10 GB, up to the [largest Volume](/limits) at your location. With two or three nodes it is the size of each node's Volume.
+3. Check the new monthly price and confirm.
+
+What to expect:
+
+- The database keeps running. Nothing restarts and no connection is dropped.
+- Storage can be made bigger again later, but not smaller.
+- A database on local NVMe has the disk of its server, which has a fixed size. It has no **Add space** button.
+
+## Add or remove nodes
+
+A database has one, two or three nodes. Every node holds a full copy of your data.
+
+1. Open the database in the dashboard and click **Servers**.
+2. Choose one, two or three.
+3. Check the new monthly price and confirm.
+
+Before you start:
+
+- Adding a node needs your server to be in stock at your location. If it is sold out, try again later.
+- If your server is no longer sold at your location, [change the server](#change-the-server) first. That applies to removing nodes as well.
+- If an earlier **Add space** did not finish, add space again first.
+- Some databases created before 26 December 2026 can't change their number of nodes from the dashboard. The dialog says so. Contact support and we do it for you.
+
+When you add nodes:
+
+- The database keeps running while each new node copies your data. With little data that takes a few minutes. With a lot of data it takes as long as the copy does.
+- The address your applications connect to stays the same.
+- Going from one node to two or three gives the database [automatic failover](/high-availability).
+
+When you remove nodes:
+
+- The last node leaves first. The data on the nodes that stay is not touched.
+- If the node that leaves is the primary, another node takes over first. The database pauses for about 20 seconds, once.
+- With one node left there is no standby. If its server fails, the database is down until the server is back.
+- The address your applications connect to stays the same.
+
+## Billing
+
+- The new price starts with your next invoice. Nothing is charged or credited for the rest of the current period.
+- After you move to a bigger server or add nodes, you can go back to a cheaper server or to fewer nodes once that next invoice has been issued. Adding space does not start this wait.
+- One change runs at a time. While a change, a backup or a restore is running, the other buttons wait.
 
 ## Move to a different setup
 
-1. Create a new database with the server, storage and nodes you want.
+To change the location, or to switch between local NVMe and a Volume:
+
+1. Create a new database with the setup you want.
 2. Stop writes to the old database.
 3. Copy your data with `pg_dump` and `psql`. The [migration guide](https://rivestack.io/switch) lists the commands and checks.
 4. Point your application at the new connection string.
-5. Check the new database, then cancel the old subscription from the **Billing** page.
+5. Check the new database, then delete the old one from its page in the dashboard.
 
 Both subscriptions are billed while both databases run.
 
