@@ -106,5 +106,5 @@ To keep many application workers inside your server's connection limit, use a cl
 
 ## Exceeding limits
 
-- **Storage full**: writes fail. Delete data you don't need, or [move to a larger server or Volume](/scaling).
+- **Storage full**: writes fail. Delete data you don't need. If your data is on a Volume, [add space](/scaling#add-space). On local NVMe the disk keeps its size, also when you change the server, so [move to a new database](/scaling#move-to-a-different-setup) with more storage.
 - **Connection limit reached**: New connections are rejected. Close idle connections or use a client-side pool.
