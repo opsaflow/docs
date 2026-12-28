@@ -5,6 +5,16 @@ description: "New features and improvements to Rivestack"
 
 ## December 2026
 
+### Change a running database
+
+Three buttons on the database's page change a database after you create it:
+
+- **Change server** moves it to a server with more or less CPU and memory at the same location. It now works with two and three nodes as well as one, in every location. With two or three nodes the database pauses for about 20 seconds, once.
+- **Add space** gives a database on a Volume more storage while it keeps running.
+- **Servers** adds or removes nodes, between one and three, while the database keeps running. If the node that leaves is the primary, the database pauses for about 20 seconds, once.
+
+The new price starts with your next invoice. See [Scaling](/scaling).
+
 ### Two nodes set up as fast as one or three
 
 - A new database with two nodes is now usually ready in one to three minutes, on local NVMe or on a Volume. That was the last size that took ten to twenty minutes.
